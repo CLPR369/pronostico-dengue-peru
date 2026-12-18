@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--crudo", type=Path, default=RAIZ / "data/raw", help="carpeta con el CSV original")
     ap.add_argument("--descargar", action="store_true", help="descarga el CSV en la carpeta --crudo")
     ap.add_argument("--sin-crudo", action="store_true", help="omite la auditoría y usa la tabla del repo")
+    ap.add_argument("--solo-calculo", action="store_true",
+                    help="no regenera CIFRAS.md ni corre las pruebas (para comparar entre plataformas)")
     a = ap.parse_args()
     if not a.sin_crudo:
         if a.descargar:
@@ -70,6 +72,9 @@ def main() -> None:
     correr("scripts/evaluar_modelo.py")
     correr("scripts/evaluar_v04.py")
     correr("scripts/sensibilidad.py")
+    correr("scripts/tabla_panel.py")
+    if a.solo_calculo:
+        return
     correr("scripts/cifras.py")
     correr("-m", "pytest", "-q")
 

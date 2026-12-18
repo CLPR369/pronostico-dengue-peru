@@ -15,13 +15,14 @@ jobs:
           git diff --exit-code requirements.txt
 
   reproduccion:
-    # Clon limpio en Linux: rehace líneas base, modelo, diagnósticos y sensibilidad desde la tabla del repo
-    # y compara las cifras con las del commit, con tolerancia relativa de 1e-6.
+    # Clon limpio en Linux: rehace líneas base, modelo, diagnósticos, sensibilidad y la tabla del panel desde
+    # la tabla del repo y compara las cifras con las publicadas (calculadas en Windows). LightGBM no es
+    # idéntico bit a bit entre sistemas: ver las tolerancias en scripts/comparar_reportes.py.
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked --extra dev
-      - run: uv run python scripts/reproducir.py --sin-crudo
-      - run: uv run python scripts/comparar_reportes.py --ref HEAD
+      - run: uv run python scripts/reproducir.py --sin-crudo --solo-calculo
+      - run: uv run python scripts/comparar_reportes.py --ref HEAD --entre-plataformas

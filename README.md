@@ -96,12 +96,13 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 | v0.2.0 | Líneas base y sistema de evaluación | listo |
 | v0.3.0 | Modelo con semanas previas e índices de El Niño, con intervalos | listo |
 | v0.4.0 | Calibración, retraso, prueba de estrés 2023-2024 y prueba final 2025 | listo |
-| v0.5.0 | Verificación de la reproducción y tabla para el dashboard | pendiente |
-| v1.0.0 | Dashboard interactivo | pendiente |
+| v0.5.0 | Verificación: reproducción en Linux, supresión complementaria, tabla para el panel | listo |
+| v0.9.0 | Panel interactivo | pendiente |
+| v1.0.0 | Publicación | pendiente |
 
 ## Reproducir
 
-Requiere [uv](https://docs.astral.sh/uv/) y Python 3.11.
+Requiere [uv](https://docs.astral.sh/uv/) y Python 3.11 (uv lo instala). En Linux, LightGBM necesita la biblioteca OpenMP del sistema (`sudo apt install libgomp1` en Ubuntu). Sin uv: `pip install -r requirements.txt` (versiones fijadas con hashes).
 
 ```bash
 uv sync --extra dev
@@ -109,7 +110,7 @@ uv run python scripts/reproducir.py --descargar   # descarga el CSV (~118 MB), v
 uv run python scripts/reproducir.py --sin-crudo   # sin descargar: evalúa desde la tabla incluida en el repo
 ```
 
-Las pruebas de estrés y final no se vuelven a ejecutar: sus resultados están en `reports/prueba_estres.json` y `reports/prueba_final.json`, ligados al commit en que se corrieron.
+En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la reproducción da cifras idénticas. En Linux, LightGBM y el redondeo en los bordes de los intervalos producen diferencias pequeñas: hasta 0,01 en el WIS relativo y 0,03 en los valores p, sin cambiar ninguna conclusión. La CI rehace todo en un clon limpio de Linux y comprueba que las diferencias queden dentro de esas tolerancias ([scripts/comparar_reportes.py](scripts/comparar_reportes.py)). Las pruebas de estrés y final no se vuelven a ejecutar: sus resultados están en `reports/prueba_estres.json` y `reports/prueba_final.json`, ligados al commit en que se corrieron.
 
 ## Datos
 

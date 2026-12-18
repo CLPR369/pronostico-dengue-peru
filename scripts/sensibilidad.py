@@ -20,6 +20,8 @@ from dengue import arnes, enso, evaluacion, informe
 from dengue.sello import huella, huella_registrada
 
 RAIZ = Path(__file__).resolve().parents[1]
+# Mismos pronósticos que los guardados: idénticos en la misma plataforma; en otra, LightGBM varía un poco.
+RTOL = 0.02
 GUARDADOS = {"desarrollo": ("evaluacion_v04", ["central"]), "estres": ("prueba_estres", ["resultado"]),
              "final": ("prueba_final", ["resultado"])}
 
@@ -39,7 +41,7 @@ def main() -> None:
         for clave in ruta:
             guardado = guardado[clave]
         for m in (informe.REF, informe.PRINCIPAL):
-            assert np.isclose(c.w[m].mean(), guardado["metodos"][m]["wis_medio_log"], rtol=1e-9), (periodo, m)
+            assert np.isclose(c.w[m].mean(), guardado["metodos"][m]["wis_medio_log"], rtol=RTOL), (periodo, m)
         a, b = c.w[informe.PRINCIPAL], c.w[informe.REF]
         nat_a = evaluacion.wis(c.y, c.q[informe.PRINCIPAL])
         nat_b = evaluacion.wis(c.y, c.q[informe.REF])

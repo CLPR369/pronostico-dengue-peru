@@ -1,0 +1,253 @@
+{
+  "version_esquema": "1",
+  "commit_estres": "af9dc77943866bf557d1ad3e7428b9fd5d9016c5",
+  "commit_final": "c1eee51ef65a399d4becb02c42aa3d9f5bdf7e75",
+  "cobertura_real_ic_bootstrap": 0.84,
+  "periodos": {
+    "desarrollo": {
+      "n_origenes": 414,
+      "wis_relativo": [
+        0.9754347641428501,
+        0.9239765161978092,
+        1.0400589505898505
+      ],
+      "permutacion_p": 0.4752623688155922,
+      "wis_relativo_casos": 0.9456097423239056,
+      "cobertura80_modelo": 0.7921027911969941,
+      "cobertura80_persistencia": 0.7830448201825013,
+      "departamentos_peores_log": 5,
+      "departamentos_peores_casos": 5,
+      "wis_relativo_por_departamento": {
+        "AMAZONAS": 1.0766,
+        "ANCASH": 0.9511,
+        "AYACUCHO": 0.9708,
+        "CAJAMARCA": 0.9667,
+        "CUSCO": 0.9899,
+        "HUANUCO": 1.0106,
+        "ICA": 0.8193,
+        "JUNIN": 0.9908,
+        "LA LIBERTAD": 0.9551,
+        "LAMBAYEQUE": 0.991,
+        "LIMA": 0.857,
+        "LORETO": 1.0029,
+        "MADRE DE DIOS": 0.9259,
+        "PASCO": 0.9954,
+        "PIURA": 0.9423,
+        "SAN MARTIN": 0.9908,
+        "TUMBES": 1.0571,
+        "UCAYALI": 1.107
+      },
+      "cobertura80_por_departamento": {
+        "AMAZONAS": 0.845,
+        "ANCASH": 0.876,
+        "AYACUCHO": 0.643,
+        "CAJAMARCA": 0.847,
+        "CUSCO": 0.707,
+        "HUANUCO": 0.823,
+        "ICA": 0.58,
+        "JUNIN": 0.877,
+        "LA LIBERTAD": 0.775,
+        "LAMBAYEQUE": 0.789,
+        "LIMA": 0.829,
+        "LORETO": 0.755,
+        "MADRE DE DIOS": 0.807,
+        "PASCO": 0.768,
+        "PIURA": 0.87,
+        "SAN MARTIN": 0.842,
+        "TUMBES": 0.822,
+        "UCAYALI": 0.803
+      },
+      "cobertura80_por_horizonte": {
+        "1": [
+          0.8008588298443371,
+          0.7766002415458937,
+          0.8228797638217927
+        ],
+        "2": [
+          0.7961621041331186,
+          0.7675523349436393,
+          0.8197161835748792
+        ],
+        "3": [
+          0.7893183038110574,
+          0.7587795222758992,
+          0.8156971282877079
+        ],
+        "4": [
+          0.7820719269994633,
+          0.7468431293612453,
+          0.8088533279656468
+        ]
+      }
+    },
+    "estres": {
+      "n_origenes": 101,
+      "wis_relativo": [
+        0.8597642168722266,
+        0.7872752424201052,
+        0.9841339891655603
+      ],
+      "permutacion_p": 0.06046976511744128,
+      "wis_relativo_casos": 0.9308656377427934,
+      "cobertura80_modelo": 0.8622112211221122,
+      "cobertura80_persistencia": 0.8169691969196919,
+      "departamentos_peores_log": 3,
+      "departamentos_peores_casos": 7,
+      "wis_relativo_por_departamento": {
+        "AMAZONAS": 0.9914,
+        "ANCASH": 1.0851,
+        "AYACUCHO": 0.8744,
+        "CAJAMARCA": 0.8297,
+        "CUSCO": 0.7908,
+        "HUANUCO": 1.0563,
+        "ICA": 0.7193,
+        "JUNIN": 0.8144,
+        "LA LIBERTAD": 0.839,
+        "LAMBAYEQUE": 0.8222,
+        "LIMA": 0.6862,
+        "LORETO": 0.7966,
+        "MADRE DE DIOS": 0.8987,
+        "PASCO": 0.9318,
+        "PIURA": 0.6861,
+        "SAN MARTIN": 0.8662,
+        "TUMBES": 0.8773,
+        "UCAYALI": 1.0481
+      },
+      "cobertura80_por_departamento": {
+        "AMAZONAS": 0.963,
+        "ANCASH": 0.683,
+        "AYACUCHO": 0.842,
+        "CAJAMARCA": 0.973,
+        "CUSCO": 0.817,
+        "HUANUCO": 0.851,
+        "ICA": 0.686,
+        "JUNIN": 0.988,
+        "LA LIBERTAD": 0.787,
+        "LAMBAYEQUE": 0.941,
+        "LIMA": 0.738,
+        "LORETO": 0.96,
+        "MADRE DE DIOS": 0.814,
+        "PASCO": 0.686,
+        "PIURA": 0.958,
+        "SAN MARTIN": 1.0,
+        "TUMBES": 0.943,
+        "UCAYALI": 0.891
+      },
+      "cobertura80_por_horizonte": {
+        "1": [
+          0.8872387238723872,
+          0.8718371837183718,
+          0.916941694169417
+        ],
+        "2": [
+          0.8685368536853685,
+          0.8473459845984598,
+          0.8957783278327833
+        ],
+        "3": [
+          0.8437843784378438,
+          0.8225935093509351,
+          0.8699532453245324
+        ],
+        "4": [
+          0.8492849284928493,
+          0.8135313531353136,
+          0.8776265126512651
+        ]
+      }
+    },
+    "final": {
+      "n_origenes": 50,
+      "wis_relativo": [
+        0.9300674533438288,
+        0.8396151576097427,
+        0.9787362125895506
+      ],
+      "permutacion_p": 0.24737631184407796,
+      "wis_relativo_casos": 1.1251100255057433,
+      "cobertura80_modelo": 0.8616666666666667,
+      "cobertura80_persistencia": 0.8380555555555556,
+      "departamentos_peores_log": 6,
+      "departamentos_peores_casos": 9,
+      "wis_relativo_por_departamento": {
+        "AMAZONAS": 0.9191,
+        "ANCASH": 1.9297,
+        "AYACUCHO": 1.3251,
+        "CAJAMARCA": 0.7451,
+        "CUSCO": 0.7533,
+        "HUANUCO": 0.8932,
+        "ICA": 0.6806,
+        "JUNIN": 0.904,
+        "LA LIBERTAD": 1.0014,
+        "LAMBAYEQUE": 0.9431,
+        "LIMA": 0.5006,
+        "LORETO": 1.0441,
+        "MADRE DE DIOS": 0.8149,
+        "PASCO": 1.0353,
+        "PIURA": 1.3298,
+        "SAN MARTIN": 0.9712,
+        "TUMBES": 0.8979,
+        "UCAYALI": 0.7746
+      },
+      "cobertura80_por_departamento": {
+        "AMAZONAS": 0.965,
+        "ANCASH": 0.725,
+        "AYACUCHO": 0.735,
+        "CAJAMARCA": 0.89,
+        "CUSCO": 0.76,
+        "HUANUCO": 0.855,
+        "ICA": 0.89,
+        "JUNIN": 0.965,
+        "LA LIBERTAD": 0.895,
+        "LAMBAYEQUE": 0.915,
+        "LIMA": 0.9,
+        "LORETO": 0.91,
+        "MADRE DE DIOS": 0.805,
+        "PASCO": 0.635,
+        "PIURA": 0.835,
+        "SAN MARTIN": 1.0,
+        "TUMBES": 0.865,
+        "UCAYALI": 0.965
+      },
+      "cobertura80_por_horizonte": {
+        "1": [
+          0.8555555555555555,
+          0.8138055555555556,
+          0.9050833333333332
+        ],
+        "2": [
+          0.8733333333333333,
+          0.8215833333333333,
+          0.9144444444444444
+        ],
+        "3": [
+          0.8644444444444445,
+          0.80275,
+          0.9266666666666666
+        ],
+        "4": [
+          0.8533333333333334,
+          0.7932222222222223,
+          0.9088888888888889
+        ]
+      }
+    }
+  },
+  "calibracion_baja": [
+    "AYACUCHO",
+    "ICA"
+  ],
+  "umbral_calibracion_baja": 0.7,
+  "sin_datos_suficientes": [
+    "APURIMAC",
+    "AREQUIPA",
+    "CALLAO",
+    "MOQUEGUA",
+    "PUNO"
+  ],
+  "datos": {
+    "fuente": "CDC Perú, MINSA. Vigilancia Epidemiológica de dengue. Plataforma Nacional de Datos Abiertos. Licencia ODC-BY.",
+    "version_portal": "2026-10-21",
+    "descarga": "2026-12-16"
+  }
+}

@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.5.0 (diciembre de 2026): verificación
+
+- README: aviso de casos notificados y de uso no operativo en la primera línea; resultado prerregistrado con el 1,13 en número de casos junto al 0,93; conclusión "no supera claramente a la persistencia"; criterio de fallo declarado permisivo; advertencia de calibración baja en Ica y Ayacucho. Una prueba exige estos textos.
+- Sensibilidad exploratoria: departamentos con más error que la persistencia (en 2025, 6 de 18 en escala log y 9 de 18 en número de casos) e IC con bloques de 26 y 52 semanas.
+- Supresión complementaria: los porcentajes anuales nacionales que permitían deducir una celda oculta de 1-4 casos se ocultan; la edad máxima deja de publicarse; prueba de que ningún agregado revela una celda oculta.
+- Licencia: los datos derivados siguen bajo ODC-BY, con la transformación descrita.
+- `requirements.txt` con hashes; CI con un trabajo que reproduce todo en un clon limpio de Linux y compara las cifras. En Ubuntu, LightGBM da diferencias pequeñas frente a Windows (WIS relativo ±0,01, p ±0,03) que no cambian conclusiones; la comparación usa tolerancias entre plataformas.
+- Tabla liviana para el panel (`data/panel`, 1,6 MB) con esquema versionado y pruebas.
+
 ## 0.4.0 (diciembre de 2026): evaluación completa
 
 - Prerregistro (`docs/PRERREGISTRO.md`) antes de mirar 2023-2025: modelo congelado (LightGBM sin El Niño, por la regla de empate), criterio de fallo y huella del código. Las pruebas se niegan a correr si el código cambió o si ya se ejecutaron.
