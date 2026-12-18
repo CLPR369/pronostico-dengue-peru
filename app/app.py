@@ -386,7 +386,7 @@ def detalle_prospectivo(p: dict) -> None:
     st.plotly_chart(estilo(fig, t("La misma semana cambia de un informe al siguiente",
                                   "The same week changes from one report to the next"), 420,
                            nota=t("Datos reales de los informes semanales del CDC · no es una alerta",
-                                  "Real data from CDC weekly reports · not an alert")), use_container_width=True)
+                                  "Real data from CDC weekly reports · not an alert")), width="stretch")
     r = p["retraso_por_antiguedad"]
     infl = max(r.get(str(k), 1) for k in (1, 2, 3))
     st.markdown('<div class="nota">' + t(
@@ -499,7 +499,7 @@ def grafico_pronostico(p: dict) -> None:
                                   "proyección oficial",
                                   "Experimental forecast to test the method · not an alert or an official "
                                   "projection")).update_layout(
-                        legend=dict(y=-0.32), margin=dict(b=40)), use_container_width=True)
+                        legend=dict(y=-0.32), margin=dict(b=40)), width="stretch")
     st.markdown(t(
         "**Cómo leer el gráfico.** La línea celeste son los casos registrados cada semana de 2026. Los rombos "
         "rosados son lo que espera el modelo para las dos últimas semanas de 2026 y las dos primeras de 2027. La "
