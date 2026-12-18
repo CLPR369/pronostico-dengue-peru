@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.4.0 (diciembre de 2026): evaluación completa
+
+- Prerregistro (`docs/PRERREGISTRO.md`) antes de mirar 2023-2025: modelo congelado (LightGBM sin El Niño, por la regla de empate), criterio de fallo y huella del código. Las pruebas se niegan a correr si el código cambió o si ya se ejecutaron.
+- Prueba de estrés con los brotes de 2023-2024: pasa, WIS relativo 0,86 (IC 0,79-0,98; permutación p = 0,06).
+- Prueba final 2025: pasa, WIS relativo 0,93 (IC 0,84-0,98; permutación p = 0,25); en número de casos, 1,13.
+- Calibración: histograma PIT y cobertura por horizonte y por departamento.
+- Validez del IC: el bootstrap por bloques cubre 84 % en lugar de 95 %; se añade una prueba de permutación por bloques.
+- Escenarios de retraso con el modelo, filas repetidas, semanas altas (precisión promedio), WIS en número de casos.
+- Índice de El Niño validado contra el ONI oficial de NOAA (correlación 0,99) y diagnóstico de la importancia del departamento.
+- `docs/CIFRAS.md` generado por código y prueba que compara el README con `reports/*.json`.
+- Redacción: "no se detecta diferencia" en lugar de "empata".
+
 ## 0.3.0 (diciembre de 2026): primer modelo
 
 - Modelo LightGBM global por horizonte que aprende la corrección logarítmica a la persistencia; se entrena con la misma vista retrasada que usan las líneas base y se reentrena cada año.

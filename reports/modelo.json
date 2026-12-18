@@ -221,7 +221,7 @@
           "lag3": 0.0099
         }
       },
-      "segundos": 21.8
+      "segundos": 14.6
     },
     "lgbm_sin_enso": {
       "wis_medio": 0.411909168026749,
@@ -400,7 +400,7 @@
           "anio_pasado": 0.0104
         }
       },
-      "segundos": 24.6
+      "segundos": 13.5
     }
   },
   "ablacion_enso": {

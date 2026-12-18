@@ -11,6 +11,8 @@ Escrito el 2026-12-18, después de la v0.3.0 y **antes** de pronosticar cualquie
 
 Huella SHA-256 del código: `03886d28e8a2985f7299aa378b0284acd28003ec187337cbb501bfc906f87490`
 
+Huella normalizada: `967e107161e6854a9393e0e581d03a0298c42a926669b4a709ad5b46490491ac` (la misma, sin contar el número de versión del proyecto en `uv.lock`; se añadió en la v0.4.0, después de las pruebas, porque subir la versión cambia esa línea sin tocar el código ni las dependencias).
+
 La huella cubre `arnes.py`, `enso.py`, `evaluacion.py`, `lineas_base.py`, `modelo.py` y `uv.lock` (`src/dengue/sello.py`). Los scripts de las pruebas se niegan a correr si el código no coincide con esta huella.
 
 ## Prueba de estrés 2023-2024
@@ -30,3 +32,10 @@ La huella cubre `arnes.py`, `enso.py`, `evaluacion.py`, `lineas_base.py`, `model
 
 - Un intervalo de confianza que incluye 1 se describe como "no se detecta diferencia" y se indica qué margen no descarta. No se dice "empata" ni "es equivalente".
 - Todas las conclusiones dependen de los supuestos de retraso de notificación (`docs/CONTRATO.md`, sección 1).
+
+## Después de las pruebas (añadido el 2026-12-18)
+
+- **Estrés 2023-2024** (commit `c1eee51`): pasa. WIS relativo 0,86 (IC 0,79-0,98), cobertura del 80 % de 86 %.
+- **Final 2025** (commit `b496e4e`): pasa. WIS relativo 0,93 (IC 0,84-0,98), cobertura del 80 % de 86 %.
+- En el periodo de desarrollo, antes de las pruebas, una simulación mostró que el IC por bootstrap cubre 84 % en lugar de 95 %. Por eso se añadió una prueba de permutación por bloques. En la prueba final se calculó en la misma ejecución; en la de estrés se calculó después (`scripts/complemento_estres.py`), regenerando los pronósticos con el mismo código y comprobando que el WIS coincide exactamente.
+- Ningún modelo, parámetro ni criterio cambió después de ver estos resultados.
