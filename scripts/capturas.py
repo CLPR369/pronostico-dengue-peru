@@ -21,6 +21,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 SALIDA = RAIZ / "reports/figures"
 # Vista -> alto de la ventana. Streamlit desplaza un contenedor interno, así que la captura de página
 # completa no sirve: se usa una ventana alta.
+TITULO = "Pronósticos semanales de dengue por departamento"
 VISTAS = {"evaluacion": 2050, "serie&dep=PIURA": 1150, "metodo": 1050}
 ANCHO = 1400
 CANDIDATOS = [
@@ -73,7 +74,7 @@ def main() -> None:
                 pagina = nav_pw.new_page(viewport={"width": ANCHO, "height": alto}, device_scale_factor=1)
                 destino = SALIDA / f"panel_{vista.split('&')[0]}.png"
                 pagina.goto(f"http://127.0.0.1:{puerto}/?vista={vista}")
-                pagina.get_by_text("Pronósticos semanales de dengue por departamento").wait_for(timeout=60_000)
+                pagina.get_by_text(TITULO).wait_for(timeout=60_000)
                 pagina.wait_for_load_state("networkidle")
                 if vista != "metodo":
                     pagina.locator(".js-plotly-plot").first.wait_for(timeout=60_000)
