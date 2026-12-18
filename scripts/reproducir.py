@@ -2,8 +2,9 @@
 
     uv run python scripts/reproducir.py               # usa el CSV de data/raw
     uv run python scripts/reproducir.py --descargar   # descarga el CSV del portal y parte de cero
+    uv run python scripts/reproducir.py --sin-crudo   # usa la tabla agregada incluida en el repo
 
-Pasos: verificación SHA-256 -> auditoría y tabla departamento × semana -> pruebas.
+Pasos: verificación SHA-256 -> auditoría y tabla departamento × semana -> líneas base -> pruebas.
 """
 from __future__ import annotations
 
@@ -56,11 +57,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--crudo", type=Path, default=RAIZ / "data/raw", help="carpeta con el CSV original")
     ap.add_argument("--descargar", action="store_true", help="descarga el CSV en la carpeta --crudo")
+    ap.add_argument("--sin-crudo", action="store_true", help="omite la auditoría y usa la tabla del repo")
     a = ap.parse_args()
-    if a.descargar:
-        descargar(a.crudo)
-    verificar_hashes(a.crudo)
-    correr("scripts/auditar.py", "--crudo", str(a.crudo))
+    if not a.sin_crudo:
+        if a.descargar:
+            descargar(a.crudo)
+        verificar_hashes(a.crudo)
+        correr("scripts/auditar.py", "--crudo", str(a.crudo))
+    correr("scripts/evaluar_lineas_base.py")
     correr("-m", "pytest", "-q")
 
 

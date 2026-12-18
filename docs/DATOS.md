@@ -109,4 +109,4 @@ Criterio fijado antes de modelar: al menos 500 casos y casos en al menos 8 años
 
 ## Tabla publicada
 
-`data/processed/panel_departamento_semana.parquet`: una fila por departamento y semana epidemiológica, con ceros explícitos. `casos` es el total notificado (confirmados, probables y sospechosos). Las columnas de detalle (`confirmados`, `probables`, `con_signos`, `graves`) se ocultan cuando tienen entre 1 y 4 casos. El repositorio no contiene registros individuales.
+`data/processed/panel_departamento_semana.parquet`: una fila por departamento y semana epidemiológica, con ceros explícitos. `casos` es el total notificado (confirmados, probables y sospechosos) y `casos_sin_repetidos` el mismo total sin las filas idénticas (para el análisis de sensibilidad). Las columnas de detalle (`confirmados`, `probables`, `con_signos`, `graves`) se ocultan cuando tienen entre 1 y 4 casos. El repositorio no contiene registros individuales.

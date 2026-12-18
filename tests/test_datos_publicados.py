@@ -23,7 +23,8 @@ def cifras():
 
 
 def test_columnas_sin_datos_individuales(panel):
-    assert list(panel.columns) == ["departamento", "ano", "semana", "inicio_semana", "casos", "confirmados",
+    assert list(panel.columns) == ["departamento", "ano", "semana", "inicio_semana", "casos",
+                                   "casos_sin_repetidos", "confirmados",
                                    "probables", "con_signos", "graves"]
 
 
@@ -44,3 +45,14 @@ def test_rejilla_completa(panel):
     n = panel.groupby("departamento").size()
     assert n.nunique() == 1
     assert not panel.duplicated(["departamento", "ano", "semana"]).any()
+
+
+def test_confirmados_no_deducibles(panel):
+    assert not (panel["confirmados"].isna() ^ panel["probables"].isna()).any()
+
+
+def test_referencia_fijada():
+    """La línea base de referencia se fijó en la v0.2.0 (docs/CONTRATO.md, sección 3)."""
+    r = json.loads((RAIZ / "reports/lineas_base.json").read_text(encoding="utf-8"))
+    assert r["referencia"] == "persistencia"
+    assert r["n_origenes"] == 414

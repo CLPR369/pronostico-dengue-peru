@@ -19,6 +19,7 @@ def test_panel_completo_y_suma_total(casos_sinteticos):
     assert not p.duplicated(["departamento", "ano", "semana"]).any()
     piura = p[(p["departamento"] == "PIURA") & (p["ano"] == 2024)].set_index("semana")
     assert piura.loc[10, "casos"] == 2
+    assert piura.loc[10, "casos_sin_repetidos"] == 1  # las dos filas de la semana 10 son idénticas
     assert piura.loc[11, "probables"] == 1
     assert piura.loc[12, "graves"] == 1
     assert piura.loc[13, "casos"] == 0
@@ -42,3 +43,12 @@ def test_panel_publicable_conserva_total(casos_sinteticos):
     pub = panel_publicable(p)
     assert pub["casos"].equals(p["casos"])
     assert pub["graves"].dropna().pipe(lambda s: ~s.between(1, 4)).all()
+
+
+def test_supresion_no_se_revierte_restando_del_total():
+    p = pd.DataFrame({"casos": [20, 3, 0], "casos_sin_repetidos": [20, 3, 0], "confirmados": [18, 3, 0],
+                      "probables": [2, 0, 0], "con_signos": [0, 0, 0], "graves": [0, 0, 0]})
+    pub = panel_publicable(p)
+    assert pub.loc[0, ["confirmados", "probables"]].isna().all()  # 18 se deduciría como 20 - 2
+    assert pub.loc[1, ["confirmados", "probables"]].isna().all()
+    assert (pub.loc[2, ["confirmados", "probables"]] == 0).all()

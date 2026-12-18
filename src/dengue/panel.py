@@ -27,6 +27,7 @@ def construir_panel(casos: pd.DataFrame, anio_ini: int, anio_fin: int) -> pd.Dat
     """Cuenta casos por departamento y semana, con ceros explícitos en las semanas sin casos."""
     casos, _ = corregir_semana_53(casos)
     casos = casos.assign(
+        unico=~casos.duplicated(),
         confirmado=casos["tipo_dx"].eq("C"),
         probable=casos["tipo_dx"].eq("P"),
         con_signos=casos["enfermedad"].eq(CON_SIGNOS),
@@ -35,6 +36,7 @@ def construir_panel(casos: pd.DataFrame, anio_ini: int, anio_fin: int) -> pd.Dat
     claves = ["departamento", "ano", "semana"]
     conteo = casos.groupby(claves).agg(
         casos=("tipo_dx", "size"),
+        casos_sin_repetidos=("unico", "sum"),
         confirmados=("confirmado", "sum"),
         probables=("probable", "sum"),
         con_signos=("con_signos", "sum"),
@@ -44,12 +46,12 @@ def construir_panel(casos: pd.DataFrame, anio_ini: int, anio_fin: int) -> pd.Dat
     deptos = pd.DataFrame({"departamento": sorted(casos["departamento"].unique())})
     rejilla = deptos.merge(semanas, how="cross")
     panel = rejilla.merge(conteo.reset_index(), on=claves, how="left").fillna(0)
-    for c in ["casos", "confirmados", "probables", "con_signos", "graves"]:
+    for c in ["casos", "casos_sin_repetidos", "confirmados", "probables", "con_signos", "graves"]:
         panel[c] = panel[c].astype("int64")
     panel["inicio_semana"] = pd.to_datetime(
         [inicio_semana(a, s) for a, s in zip(panel["ano"], panel["semana"], strict=True)])
-    return panel[["departamento", "ano", "semana", "inicio_semana", "casos", "confirmados",
-                  "probables", "con_signos", "graves"]]
+    return panel[["departamento", "ano", "semana", "inicio_semana", "casos", "casos_sin_repetidos",
+                  "confirmados", "probables", "con_signos", "graves"]]
 
 
 def suprimir_celdas(panel: pd.DataFrame, columnas: list[str], umbral: int = UMBRAL_SUPRESION) -> pd.DataFrame:
@@ -64,7 +66,12 @@ def suprimir_celdas(panel: pd.DataFrame, columnas: list[str], umbral: int = UMBR
 def panel_publicable(panel: pd.DataFrame) -> pd.DataFrame:
     """Versión que se guarda en el repo.
 
-    `casos` (el total que se pronostica) se publica completo: es un conteo por departamento y semana,
+    `casos` (el total que se pronostica) y `casos_sin_repetidos` (el mismo total sin filas idénticas,
+    para el análisis de sensibilidad) se publican completos: es un conteo por departamento y semana,
     sin edad, sexo ni localidad. Las columnas de detalle se suprimen si tienen menos de 5 casos.
     """
-    return suprimir_celdas(panel, ["confirmados", "probables", "con_signos", "graves"])
+    out = suprimir_celdas(panel, ["confirmados", "probables", "con_signos", "graves"])
+    # confirmados + probables = casos: si solo uno está oculto, se podría deducir restando del total.
+    una_oculta = out["confirmados"].isna() ^ out["probables"].isna()
+    out.loc[una_oculta, ["confirmados", "probables"]] = pd.NA
+    return out
