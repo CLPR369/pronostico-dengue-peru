@@ -61,7 +61,7 @@ def auditar(casos: pd.DataFrame, n_reparados: int) -> dict:
         "tipo_dx": casos["tipo_dx"].value_counts().to_dict(),
         "sexo": casos["sexo"].value_counts().to_dict(),
         "edad_anios": {"mediana": float(edad.median()), "p05": float(edad.quantile(0.05)),
-                       "p95": float(edad.quantile(0.95)), "max": float(edad.max()),
+                       "p95": float(edad.quantile(0.95)),
                        "sin_dato_o_implausible": int(edad.isna().sum())},
         "semana_53_en_anio_de_52": int((casos["semana"] > casos["ano"].map(semanas_del_anio)).sum()),
         "por_anio": por_anio.reset_index().to_dict(orient="records"),

@@ -509,5 +509,18 @@
     "LIMA",
     "PASCO"
   ],
-  "sha256": "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba"
+  "sha256": "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba",
+  "supresion_complementaria": {
+    "pct_probables": [
+      2012,
+      2013,
+      2015
+    ],
+    "pct_con_signos": [
+      2002
+    ],
+    "pct_graves": [
+      2006
+    ]
+  }
 }

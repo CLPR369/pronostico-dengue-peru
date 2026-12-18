@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from dengue import auditoria, ingest, panel
+from dengue import auditoria, ingest, panel, privacidad
 
 RAIZ = Path(__file__).resolve().parents[1]
 ARCHIVO = "datos_abiertos_vigilancia_dengue_2000_2025_0.csv"
@@ -111,6 +111,11 @@ def n(x: float) -> str:
     return f"{int(x):,}".replace(",", " ")
 
 
+def pct(x, d: int) -> str:
+    """Porcentaje con d decimales; "oculto" si se suprimió para no revelar una celda pequeña."""
+    return "oculto" if privacidad.es_nulo(x) else f"{x:.{d}f}"
+
+
 def escribir_datos_md(cifras: dict, hash_csv: str, destino: Path) -> None:
     anual = pd.DataFrame(cifras["por_anio"])
     senal = pd.DataFrame(cifras["senal_por_departamento"])
@@ -118,8 +123,8 @@ def escribir_datos_md(cifras: dict, hash_csv: str, destino: Path) -> None:
     filas_dicc = "\n".join(
         f"| `{c}` | {d} | {vacios.get(c, 0):.2f} |" for c, d in DICCIONARIO.items())
     tabla_anual = "\n".join(
-        f"| {int(r.ano)} | {n(r.casos)} | {r.pct_probables:.1f} | {r.pct_con_signos:.1f} | "
-        f"{r.pct_graves:.2f} | {int(r.departamentos)} | {int(r.distritos)} | {int(r.semanas_del_anio)} | "
+        f"| {int(r.ano)} | {n(r.casos)} | {pct(r.pct_probables, 1)} | {pct(r.pct_con_signos, 1)} | "
+        f"{pct(r.pct_graves, 2)} | {int(r.departamentos)} | {int(r.distritos)} | {int(r.semanas_del_anio)} | "
         f"{int(r.casos_semana_53)} | {r.pct_filas_repetidas:.1f} |"
         for r in anual.itertuples())
     tabla_senal = "\n".join(
@@ -177,7 +182,7 @@ Criterio fijado antes de modelar: al menos {c['min_casos']} casos y casos en al 
 
 ## Tabla publicada
 
-`data/processed/panel_departamento_semana.parquet`: una fila por departamento y semana epidemiológica, con ceros explícitos. `casos` es el total notificado (confirmados, probables y sospechosos) y `casos_sin_repetidos` el mismo total sin las filas idénticas (para el análisis de sensibilidad). Las columnas de detalle (`confirmados`, `probables`, `con_signos`, `graves`) se ocultan cuando tienen entre 1 y 4 casos. El repositorio no contiene registros individuales.
+`data/processed/panel_departamento_semana.parquet`: una fila por departamento y semana epidemiológica, con ceros explícitos. `casos` es el total notificado (confirmados, probables y sospechosos) y `casos_sin_repetidos` el mismo total sin las filas idénticas (para el análisis de sensibilidad). Las columnas de detalle (`confirmados`, `probables`, `con_signos`, `graves`) se ocultan cuando tienen entre 1 y 4 casos. Si el porcentaje anual nacional de una de esas columnas permitiría deducir una celda oculta, ese porcentaje aparece como "oculto" (supresión complementaria). El repositorio no contiene registros individuales.
 """
     destino.write_text(texto, encoding="utf-8")
 
@@ -199,9 +204,14 @@ def main() -> None:
     pan = panel.construir_panel(casos, cifras["anios"][0], cifras["anios"][1])
     assert pan["casos"].sum() == len(casos), "el panel no suma el total de casos"
 
+    publicable = panel.panel_publicable(pan)
+    proteger = privacidad.anios_a_proteger(pan, publicable)
+    cifras["por_anio"] = privacidad.proteger_resumen(cifras["por_anio"], proteger)
+    cifras["supresion_complementaria"] = proteger
+
     salida = RAIZ / "data/processed"
     salida.mkdir(parents=True, exist_ok=True)
-    panel.panel_publicable(pan).to_parquet(salida / "panel_departamento_semana.parquet", index=False)
+    publicable.to_parquet(salida / "panel_departamento_semana.parquet", index=False)
     (RAIZ / "reports").mkdir(exist_ok=True)
     (RAIZ / "reports/auditoria.json").write_text(
         json.dumps(cifras, ensure_ascii=False, indent=2, default=int), encoding="utf-8")

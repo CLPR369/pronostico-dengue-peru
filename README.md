@@ -117,8 +117,10 @@ Ministerio de Salud del Perú, Centro Nacional de Epidemiología, Prevención y 
 
 Índices de El Niño: NOAA NCEI, [ERSSTv5](https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/) (Niño 3.4 y Niño 1+2), dominio público. Para validarlos se usó el [ONI oficial de NOAA CPC](https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt). Copias fijadas en `data/external`.
 
-El repositorio solo contiene agregados por departamento y semana; los registros individuales no se publican.
+Descargado el 16 de diciembre de 2026. **Los datos se transformaron:** se agregaron por departamento y semana, se repararon textos dañados y se ocultaron las celdas de detalle con 1 a 4 casos (y los porcentajes anuales que permitirían deducirlas). La tabla derivada (`data/processed`) se redistribuye bajo la misma licencia ODC-BY, con esta atribución.
+
+Los registros individuales del archivo original solo se leen en la máquina de quien reproduce el análisis, para agregarlos; ningún registro individual, edad, sexo ni localidad se publica en el repositorio, en las figuras ni en el panel. Una prueba automática comprueba que ningún agregado publicado permita deducir una celda oculta.
 
 ## Licencia
 
-Código bajo licencia MIT.
+Código bajo licencia MIT. Datos derivados bajo ODC-BY (ver [Datos](#datos)); índices de NOAA en dominio público.
