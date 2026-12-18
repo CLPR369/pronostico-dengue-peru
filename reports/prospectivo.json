@@ -1,5 +1,52 @@
 {
   "protocolo": "docs/PROSPECTIVO.md",
-  "pronosticos": [],
+  "pronosticos": [
+    {
+      "origen": "2026-SE50",
+      "etapa": "piloto",
+      "objetivos": [
+        {
+          "objetivo": "2026-SE51",
+          "lectura": "final",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2026-SE51",
+          "lectura": "preliminar",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2026-SE52",
+          "lectura": "final",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2026-SE52",
+          "lectura": "preliminar",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2027-SE01",
+          "lectura": "final",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2027-SE01",
+          "lectura": "preliminar",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2027-SE02",
+          "lectura": "final",
+          "estado": "pendiente"
+        },
+        {
+          "objetivo": "2027-SE02",
+          "lectura": "preliminar",
+          "estado": "pendiente"
+        }
+      ]
+    }
+  ],
   "veredicto": null
 }
