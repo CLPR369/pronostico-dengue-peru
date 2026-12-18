@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.9.3 (diciembre de 2026): panel en español
+
+- El panel se abre en español y tiene un selector para verlo en inglés (`?lang=en`); el descargo y el titular siguen en los dos idiomas.
+- El color de acento pasa a magenta, como el panel de reclamos en salud.
+- Las pruebas del panel recorren las tres vistas en los dos idiomas.
+
 ## 0.9.2 (diciembre de 2026): revisión antes de publicar
 
 - Historial: las versiones v0.1.0 a v0.4.0 contenían en `docs/DATOS.md` y `reports/auditoria.json` la edad máxima y cinco porcentajes anuales que permitían deducir celdas ocultas. Se reemplazaron en los commits antiguos antes de publicar; los identificadores de commit cambiaron (correspondencia en `docs/PRERREGISTRO.md`). El código y la huella del prerregistro no cambian.

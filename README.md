@@ -2,13 +2,13 @@
 
 > **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú y no es una fuente oficial.
 
-**Estado: v0.9.2.** Falta la publicación.
+**Estado: v0.9.3.** Falta la publicación.
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
 - **What I found:** the model was **not clearly distinguishable from persistence**. In 2025 its relative error was 0.93 on the log scale but 1.13 (worse) in number of cases; the permutation test gave p = 0.25. Its 80 % intervals were well calibrated overall, but not in two departments.
 - **What I learned:** a simple baseline is hard to beat at 1-4 weeks; a careful evaluation (reporting delay, interval checks, a plan fixed in advance) matters more than the model; the same code gives slightly different numbers on Windows and Linux.
-- The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish ([leer en español](#resultado)).
+- The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in Spanish with an English option (`?lang=en`); the rest of this README is in Spanish ([leer en español](#resultado)).
 
 ![Panel: evaluation view](reports/figures/panel_evaluacion.png)
 
@@ -108,7 +108,7 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 
 ## Panel
 
-Panel en Streamlit (en inglés) con tres vistas: la evaluación (se abre en ella), los pronósticos por departamento y el método. Solo lee la tabla liviana `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`) y `data/panel/resumen.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en las tres vistas, que no hay palabras, colores ni columnas prohibidas y que el contraste de los textos cumple WCAG AA.
+Panel en Streamlit (en español, con opción en inglés) con tres vistas: la evaluación (se abre en ella), los pronósticos por departamento y el método. Solo lee la tabla liviana `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`) y `data/panel/resumen.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en las tres vistas, que no hay palabras, colores ni columnas prohibidas y que el contraste de los textos cumple WCAG AA.
 
 ![Panel: evaluación](reports/figures/panel_evaluacion.png)
 
@@ -135,6 +135,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.5.0 | Verificación: reproducción en Linux, supresión complementaria, tabla para el panel | listo |
 | v0.9.0 | Panel interactivo | listo |
 | v0.9.2 | Revisión antes de publicar: historial sin valores deducibles, textos de lo que no se puede concluir | listo |
+| v0.9.3 | Panel en español con opción en inglés | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir

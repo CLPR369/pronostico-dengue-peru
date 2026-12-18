@@ -22,7 +22,8 @@ from streamlit.testing.v1 import AppTest
 RAIZ = Path(__file__).resolve().parents[1]
 APP = RAIZ / "app/app.py"
 RESUMEN = json.loads((RAIZ / "data/panel/resumen.json").read_text(encoding="utf-8"))
-PROHIBIDO = re.compile(r"riesgo|\brisks?\b|ranking|semáforo|traffic.light|\bbest\b|\bworst\b", re.I)
+PROHIBIDO = re.compile(r"riesgo|\brisks?\b|ranking|semáforo|traffic.light|\bbest\b|\bworst\b|\bmejores?\b|"
+                       r"\bpeores?\b", re.I)
 COLORES_PROHIBIDOS = re.compile(r"#(?:ff0000|f00|00ff00|0f0|ef4444|dc2626|22c55e|16a34a|34d399|fb7185)\b|"
                                 r"['\"](?:red|green)['\"]", re.I)
 COLUMNAS_SUPRIMIDAS = ("con_signos", "graves", "probables", "pct_")
@@ -35,10 +36,12 @@ def texto(at: AppTest) -> str:
     return "\n".join(partes)
 
 
-def correr(vista: str | None = None, **elegir) -> AppTest:
+def correr(vista: str | None = None, lang: str | None = None, **elegir) -> AppTest:
     at = AppTest.from_file(str(APP), default_timeout=60)
     if vista:
         at.query_params["vista"] = vista
+    if lang:
+        at.query_params["lang"] = lang
     at.run()
     for clave, valor in elegir.items():
         at.selectbox(key=clave).select(valor)
@@ -50,12 +53,22 @@ def correr(vista: str | None = None, **elegir) -> AppTest:
 
 @pytest.fixture(scope="module")
 def vistas():
-    return {"evaluacion": correr(), "serie": correr("serie"), "metodo": correr("metodo"),
-            "serie_baja": correr("serie", dep="ICA", periodo="desarrollo")}
+    v = {"evaluacion": correr(), "serie": correr("serie"), "metodo": correr("metodo"),
+         "serie_baja": correr("serie", dep="ICA", periodo="desarrollo")}
+    v.update({f"{k}_en": correr(k, lang="en") for k in ("evaluacion", "serie", "metodo")})
+    v["serie_baja_en"] = correr("serie", lang="en", dep="ICA", periodo="desarrollo")
+    return v
+
+
+def test_abre_en_espanol(vistas):
+    t = texto(vistas["evaluacion"])
+    assert "El modelo no se distinguió claramente de la persistencia" in t
+    assert "Pronósticos semanales de dengue" in t
+    assert "Weekly dengue forecasts" in texto(vistas["evaluacion_en"])
 
 
 def test_abre_en_la_evaluacion_con_el_descargo(vistas):
-    t = texto(vistas["evaluacion"])
+    t = texto(vistas["evaluacion_en"])
     assert "not clearly distinguishable from persistence" in t
     assert "does not replace official surveillance" in t
     assert "not for outbreak, alert or resource-allocation decisions" in t
@@ -71,15 +84,18 @@ def test_descargo_en_todas_las_vistas(vistas):
 
 
 def test_serie_avisa_calibracion_baja_y_departamentos_sin_datos(vistas):
-    t = texto(vistas["serie_baja"])
+    assert "Calibración baja en Ica" in texto(vistas["serie_baja"])
+    t = texto(vistas["serie_baja_en"])
     assert "Low calibration in Ica" in t
     for d in ("Apurímac", "Arequipa", "Callao", "Moquegua", "Puno"):
         assert d in t
-    assert "Low calibration" not in "\n".join(str(w.value) for w in vistas["serie"].warning)
+    assert not vistas["serie"].warning and not vistas["serie_en"].warning
 
 
 def test_metodo_declara_prerregistro_y_privacidad(vistas):
-    t = texto(vistas["metodo"])
+    es = texto(vistas["metodo"])
+    assert "autodeclarado" in es and "propia del proyecto" in es and RESUMEN["tabla_sha256"][:12] in es
+    t = texto(vistas["metodo_en"])
     assert RESUMEN["prerregistro"]["commit"][:7] in t
     assert "self-declared" in t and "vary across regional health offices" in t
     assert "project's own, not an official rule" in t
