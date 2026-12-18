@@ -36,9 +36,9 @@ def t(es: str, en: str) -> str:
 
 
 def vistas() -> dict:
-    return {"prospectivo": t("En curso: 2026-2027", "Ongoing: 2026-2027"),
+    return {"prospectivo": t("Pronóstico 2027", "2027 forecast"),
             "serie": t("Por departamento (2015-2025)", "By department (2015-2025)"),
-            "validacion": t("Cómo se validó: 2015-2025", "How it was validated: 2015-2025"),
+            "validacion": t("¿Funciona el modelo?", "Does the model work?"),
             "metodo": t("Método", "Method")}
 
 
@@ -60,12 +60,13 @@ NOMBRE = {"AMAZONAS": "Amazonas", "ANCASH": "Áncash", "AYACUCHO": "Ayacucho", "
           "MOQUEGUA": "Moquegua", "PUNO": "Puno"}
 SEMANAS_PROVISIONALES = 8
 
-DESCARGO_EN = ("Reported dengue cases (not incidence), by week of symptom onset; fewer reports can mean less "
-               "surveillance. Personal academic project that tests a forecasting method: not for outbreak, alert "
-               "or resource-allocation decisions, and does not replace official surveillance by CDC Peru.")
-DESCARGO_ES = ("Casos de dengue notificados (no incidencia), por semana de inicio de síntomas. Proyecto "
-               "académico personal que evalúa un método de pronóstico: no sirve para decisiones de brote, alerta "
-               "ni asignación de recursos, y no sustituye la vigilancia oficial del CDC-MINSA.")
+DESCARGO_EN = ("Personal academic project that tests a forecasting method. It shows reported dengue cases (those "
+               "that reached the health system, not every case), by week of symptom onset. It is not an alert, "
+               "not for outbreak or resource decisions, and does not replace official surveillance by CDC Peru.")
+DESCARGO_ES = ("Proyecto académico personal que pone a prueba un método de pronóstico. Muestra los casos de "
+               "dengue notificados (los que llegaron al sistema de salud, no todos los que hubo), por semana de "
+               "inicio de síntomas. No es una alerta, no sirve para decisiones de brote ni de recursos y no "
+               "reemplaza la información oficial del CDC-MINSA.")
 TITULAR_EN = ("The model was not clearly distinguishable from persistence (repeating the last observed week). "
               "In 2025 it had somewhat less relative error, but more error in number of cases.")
 TITULAR_ES = ("El modelo no se distinguió claramente de la persistencia (repetir la última semana observada). "
@@ -294,41 +295,83 @@ def franja(r: dict) -> None:
         + '</div>', unsafe_allow_html=True)
 
 
+def sencillo(es: str, en: str) -> None:
+    st.markdown(f'<div class="franja">{t(es, en)}</div>', unsafe_allow_html=True)
+
+
 def vista_validacion(r: dict) -> None:
+    sencillo("<b>En pocas palabras.</b> Antes de confiar en un pronóstico hay que probarlo con el pasado. Se "
+             "pronosticó cada semana de 2015 a 2025 usando solo lo que se sabía en ese momento, como si fuera en "
+             "vivo, y se comparó con una regla simple: «la próxima semana habrá tantos casos como esta». El "
+             "modelo acertó casi igual que esa regla. Ese es el resultado y se cuenta tal cual; por eso ahora "
+             "se pone a prueba con 2027. Abajo están las cifras técnicas.",
+             "<b>In short.</b> Before trusting a forecast you have to test it on the past. Every week from 2015 "
+             "to 2025 was forecast using only what was known at the time, as if live, and compared with a simple "
+             "rule: “next week will have as many cases as this one”. The model did about as well as that rule. "
+             "That is the result, stated openly, and it is why the model is now being tested on 2027. The "
+             "technical figures are below.")
     vista_evaluacion(r)
     with st.expander(t("Más detalle: error por periodo y calibración de los intervalos",
                        "More detail: error by period and interval calibration")):
         vista_evaluacion_detalle(r)
 
 
-def vista_prospectivo(p: dict) -> None:
+def vista_prospectivo(p: dict, r: dict) -> None:
+    x = p["pronostico_nacional"][-1]
+    o1 = next(o for o in x["objetivos"] if o["objetivo"] == "2027-SE01")
+    redondo = lambda v: f"{round(v, -2):,.0f}".replace(",", " ")  # noqa: E731
     st.markdown('<div class="titular">' + t(
-        "El mismo modelo, sin cambios, ahora pronostica semanas que nadie conoce todavía.",
-        "The same model, unchanged, now forecasts weeks nobody knows yet.") + '</div><div class="titular-es">' + t(
-        "Cada pronóstico se publica con fecha antes de que exista el dato que lo evalúa. Es un registro para "
-        "evaluar el método, no un aviso: aquí no se muestran cifras por departamento como situación actual.",
-        "Each forecast is published with a date before the data that will judge it exist. It is a record for "
-        "testing the method, not a warning: no department figures are shown here as the current situation.")
-        + '</div>', unsafe_allow_html=True)
+        "¿Cuántos casos de dengue habrá en el Perú al empezar 2027?",
+        "How many dengue cases will Peru have as 2027 begins?") + '</div><div class="titular-es">' + t(
+        "El 18 de diciembre de 2026 un modelo hizo su pronóstico y quedó guardado con fecha, antes de que existan "
+        "las cifras. Cuando el CDC publique los datos de esas semanas, se verá si acertó. Así se comprueba un "
+        "pronóstico de verdad: sin poder corregirlo después.",
+        "On 18 December 2026 a model made its forecast and it was saved with a date, before the numbers exist. "
+        "When CDC Peru publishes those weeks, we will see whether it was right. That is how a forecast is "
+        "really tested: with no chance to fix it afterwards.") + '</div>', unsafe_allow_html=True)
     st.markdown('<div class="nota" style="margin:-0.4rem 0 1rem 0">' + t(
-        "¿Buscas un departamento? Ve a la pestaña «Por departamento (2015-2025)». El pronóstico piloto por "
-        f"departamento está en los <a href=\"{REPO}/releases\">Releases</a> y no se muestra en el panel.",
-        "Looking for a department? See the “By department (2015-2025)” tab. The pilot forecast by department "
-        f"is in the <a href=\"{REPO}/releases\">Releases</a> and is not shown in the panel.") + '</div>',
+        "¿Buscas tu departamento? Mira la pestaña «Por departamento (2015-2025)».",
+        "Looking for your department? See the “By department (2015-2025)” tab.") + '</div>',
         unsafe_allow_html=True)
+    c1, c2, c3 = st.columns(3)
+    tarjeta(c1, t("PRIMERA SEMANA DE 2027 (3 AL 9 DE ENERO)", "FIRST WEEK OF 2027 (3-9 JANUARY)"),
+            f"~{redondo(o1['mediana'])}",
+            t(f"casos según el modelo. Si todo siguiera igual que la última semana conocida, serían "
+              f"~{redondo(o1['persistencia'])}.",
+              f"cases according to the model. If everything stayed as in the last known week, it would be "
+              f"~{redondo(o1['persistencia'])}."), MAGENTA)
+    tarjeta(c2, t("¿ACERTÓ?", "WAS IT RIGHT?"), t("Aún no se sabe", "Not known yet"),
+            t("Las cifras de cada semana se corrigen durante semanas. El pronóstico se compara con el informe del "
+              "CDC de marzo de 2027.",
+              "Each week's numbers keep being corrected for weeks. The forecast will be compared with the CDC "
+              "report of March 2027."), AMBAR)
+    tarjeta(c3, t("¿ES UN BUEN MODELO?", "IS IT A GOOD MODEL?"), t("Aún no lo demuestra", "Not proven yet"),
+            t("Probado con 2015-2025, acertó casi igual que una regla simple: «la próxima semana habrá tantos "
+              "casos como esta». Por eso se pone a prueba en 2027.",
+              "Tested on 2015-2025, it did about as well as a simple rule: “next week will have as many cases "
+              "as this one”. That is why it is being tested in 2027."), CIAN)
+    st.write("")
+    grafico_pronostico(p)
+    with st.expander(t("Detalle técnico: resultado 2015-2025, cómo cambian los informes y cómo se juzga",
+                       "Technical detail: 2015-2025 result, how reports change and how it is judged")):
+        franja(r)
+        detalle_prospectivo(p)
+
+
+def detalle_prospectivo(p: dict) -> None:
     fc = p["pronosticos"]
     evaluados = sum(f["evaluados"] for f in fc)
     total = sum(len(f["objetivos"]) for f in fc)
-    c1, c2, c3 = st.columns(3)
-    tarjeta(c1, t("PRONÓSTICOS REGISTRADOS", "REGISTERED FORECASTS"), str(len(fc)),
-            t("piloto con origen en la semana 50 de 2026", "pilot from week 50 of 2026"), CIAN)
-    tarjeta(c2, t("SEMANAS YA EVALUADAS", "WEEKS EVALUATED"), f"{evaluados} / {total}",
-            t("se evalúan con el informe de 8 semanas después", "judged with the report 8 weeks later"), AMBAR)
-    tarjeta(c3, t("PRUEBA FORMAL", "FORMAL TEST"), t("2027, sem. 1-13", "2027, wk 1-13"),
-            t("éxito, fracaso o no concluyente, fijado antes", "success, failure or inconclusive, set beforehand"),
-            MAGENTA)
-    st.write("")
-    grafico_pronostico(p)
+    st.markdown(t(
+        f"- **Pronósticos registrados:** {len(fc)} (piloto, hecho en la semana 50 de 2026). **Semanas ya "
+        f"evaluadas:** {evaluados} de {total}. **Prueba formal:** semanas 1 a 13 de 2027, con éxito, fracaso o "
+        "no concluyente fijados de antemano.\n"
+        "- El panel no muestra el pronóstico por departamento; está en los "
+        f"[Releases]({REPO}/releases).",
+        f"- **Registered forecasts:** {len(fc)} (pilot, made in week 50 of 2026). **Weeks evaluated:** "
+        f"{evaluados} of {total}. **Formal test:** weeks 1 to 13 of 2027, with success, failure or inconclusive "
+        "set in advance.\n"
+        f"- The panel does not show the forecast by department; it is in the [Releases]({REPO}/releases)."))
     fig = go.Figure()
     colores = [VIOLETA, CIAN, AMBAR, MAGENTA]
     informes = [k for k in p["informes_nacionales"] if int(k[-2:]) >= 38]
@@ -355,7 +398,7 @@ def vista_prospectivo(p: dict) -> None:
         f"discarded; after 8 weeks the gap is ~{r.get('8', 1) - 1:.0%}. The last week of each report arrives "
         f"incomplete (~{p['ultima_semana']:.0%}). The retrospective validation only simulated the latter. Few "
         "comparisons, national level only.") + '</div>', unsafe_allow_html=True)
-    st.subheader(t("Cómo se juzga", "How it is judged"))
+    st.markdown("**" + t("Cómo se juzga", "How it is judged") + "**")
     st.markdown(t(
         "- **Comparación:** el modelo frente a la persistencia (repetir la última semana publicada).\n"
         "- **Éxito:** error a 1 semana menor que 0,90 veces el de la persistencia, con el intervalo de confianza "
@@ -403,38 +446,33 @@ def grafico_pronostico(p: dict) -> None:
     fig.add_trace(go.Scatter(
         x=f_obj + f_obj[::-1], y=[o["p90_suma"] for o in objs] + [o["p10_suma"] for o in objs][::-1],
         fill="toself", fillcolor="rgba(232,121,249,0.13)", line=dict(width=0), hoverinfo="skip", mode="lines",
-        name=t("Banda aproximada del 80 % (más ancha que la real)", "Approximate 80 % band (wider than the true one)")))
+        name=t("Margen de incertidumbre (aproximado)", "Uncertainty range (approximate)")))
     fig.add_trace(go.Scatter(
         x=fechas, y=cas, mode="lines+markers", line=dict(color=CIAN, width=2.6), marker=dict(size=5),
-        name=t(f"Casos notificados (informe {x['informe_visible'][-4:]})",
-               f"Reported cases (report {x['informe_visible'][-4:]})"),
+        name=t("Casos registrados en 2026", "Cases recorded in 2026"),
         customdata=sem, hovertemplate=t("Sem. %{customdata} de 2026: %{y:,.0f}", "Wk %{customdata} 2026: %{y:,.0f}")
         + "<extra></extra>"))
     fig.add_trace(go.Scatter(
         x=[fechas[-1]] + f_obj, y=[cas[-1]] + [o["persistencia"] for o in objs], mode="lines",
-        line=dict(color=AMBAR, width=2, dash="dash"), name=t("Persistencia (repetir la última semana)",
-                                                              "Persistence (repeat the last week)"),
+        line=dict(color=AMBAR, width=2, dash="dash"), name=t("Si todo siguiera igual",
+                                                              "If nothing changed"),
         hoverinfo="skip"))
     fig.add_trace(go.Scatter(
         x=f_obj, y=[o["mediana"] for o in objs], mode="markers+lines+text", text=[f"{o['mediana']:,}".replace(
             ",", " ") for o in objs], textposition="top center", textfont=dict(color=MAGENTA, size=12),
         line=dict(color=MAGENTA, width=2, dash="dot"), marker=dict(size=11, color=MAGENTA, symbol="diamond"),
-        name=t("Pronóstico del modelo (mediana)", "Model forecast (median)"), customdata=etiq,
+        name=t("Lo que espera el modelo", "What the model expects"), customdata=etiq,
         hovertemplate="%{customdata}: %{y:,.0f}<extra></extra>"))
     fig.add_vline(x=ini_2027, line=dict(color=TEXTO, width=1.5, dash="dot"))
     fig.add_annotation(x=ini_2027, y=0.12, yref="paper", text=t("<b>empieza 2027</b>", "<b>2027 starts</b>"), showarrow=False,
                        xanchor="left", yanchor="top", xshift=4, font=dict(color=TEXTO, size=13))
-    fig.add_annotation(x=reciente, y=1, yref="paper", text=t("aún se corrigen", "still being revised"),
+    fig.add_annotation(x=reciente, y=1, yref="paper", text=t("cifras que aún cambiarán", "numbers that will still change"),
                        showarrow=False, xanchor="left", yanchor="top", font=dict(color=AMBAR, size=11))
     fig.add_annotation(x=f_obj[0], y=0.92, yref="paper", text=t("pronóstico", "forecast"), showarrow=False,
                        xanchor="left", yanchor="top", font=dict(color=MAGENTA, size=11))
     tope = max(cas + [o["mediana"] for o in objs]) * 1.75
-    for f, o in zip(f_obj, objs, strict=True):
-        if o["p90_suma"] > tope:
-            fig.add_annotation(x=f, y=tope, text=f"↑ {o['p90_suma']:,}".replace(",", " "), showarrow=False,
-                               yanchor="top", font=dict(color=MAGENTA, size=10))
     fig.add_annotation(x=fechas[-1] + pd.Timedelta(weeks=1.5), y=0.04, yref="paper",
-                       text=t("sem. 49-50<br>sin publicar", "wk 49-50<br>not published"), showarrow=False,
+                       text=t("semanas aún<br>sin publicar", "weeks not yet<br>published"), showarrow=False,
                        font=dict(color=TENUE, size=10))
     nombres = MESES if not IDIOMA["en"] else MONTHS
     ticks = [(f, s, 2026) for f, s in zip(fechas, sem, strict=True) if s % 2 == 0]
@@ -449,31 +487,36 @@ def grafico_pronostico(p: dict) -> None:
         texto_ticks.append(etiqueta)
     fig.update_xaxes(range=[fechas[0] - pd.Timedelta(days=4), fin], tickvals=[f for f, _, _ in ticks],
                      ticktext=texto_ticks, tickfont=dict(size=12), tickangle=0,
-                     title=t("Semana epidemiológica y mes", "Epidemiological week and month"))
-    fig.update_yaxes(title=t("Casos por semana, 18 departamentos", "Cases per week, 18 departments"),
+                     title=t("Semana del año y mes", "Week of the year and month"))
+    fig.update_yaxes(title=t("Casos de dengue por semana", "Dengue cases per week"),
                      range=[0, tope], tickformat=",d")
     if not IDIOMA["en"]:
         fig.update_layout(separators=", ")
-    st.plotly_chart(estilo(fig, t(f"Pronóstico nacional para el inicio de 2027, hecho con datos hasta la semana "
-                                  f"{x['informe_visible'][-2:]} de 2026",
-                                  f"National forecast for early 2027, made with data up to week "
-                                  f"{x['informe_visible'][-2:]} of 2026"), 470,
-                           nota=t("Pronóstico experimental registrado para evaluar el método · no es una alerta "
-                                  "ni una proyección oficial",
-                                  "Experimental forecast registered to test the method · not an alert or an "
-                                  "official projection")).update_layout(
+    st.plotly_chart(estilo(fig, t("Casos de dengue por semana en el Perú y lo que el modelo espera para el inicio "
+                                  "de 2027",
+                                  "Weekly dengue cases in Peru and what the model expects for early 2027"), 470,
+                           nota=t("Pronóstico experimental para poner a prueba el método · no es una alerta ni una "
+                                  "proyección oficial",
+                                  "Experimental forecast to test the method · not an alert or an official "
+                                  "projection")).update_layout(
                         legend=dict(y=-0.32), margin=dict(b=40)), use_container_width=True)
+    st.markdown(t(
+        "**Cómo leer el gráfico.** La línea celeste son los casos registrados cada semana de 2026. Los rombos "
+        "rosados son lo que espera el modelo para las dos últimas semanas de 2026 y las dos primeras de 2027. La "
+        "línea amarilla punteada es la regla simple: repetir la última semana conocida. Si en marzo los casos "
+        "reales quedan más cerca de los rombos que de la línea amarilla, el modelo habrá servido en estas semanas.",
+        "**How to read the chart.** The light blue line is the cases recorded each week of 2026. The pink "
+        "diamonds are what the model expects for the last two weeks of 2026 and the first two of 2027. The dashed "
+        "yellow line is the simple rule: repeat the last known week. If in March the real cases land closer to the "
+        "diamonds than to the yellow line, the model will have helped in these weeks."))
     st.markdown('<div class="nota">' + t(
-        f"Suma de los {x['departamentos']} departamentos con pronóstico (casi todos los casos del país). Las "
-        "semanas 49 y 50 todavía no estaban publicadas. El rombo es la mediana del modelo; la banda suma los "
-        "intervalos del 80 % de cada departamento y por eso es más ancha que un intervalo nacional. En la "
-        "validación 2015-2025 el modelo no se distinguió claramente de la persistencia: este pronóstico se "
-        "registra para comprobar eso hacia adelante, no para anticipar la epidemia.",
-        f"Sum of the {x['departamentos']} departments with a forecast (almost all of the country's cases). Weeks "
-        "49 and 50 were not yet published. The diamond is the model median; the band adds up each department's "
-        "80 % interval and is therefore wider than a national interval. In the 2015-2025 validation the model was "
-        "not clearly distinguishable from persistence: this forecast is registered to check that going forward, "
-        "not to anticipate the epidemic.") + '</div>', unsafe_allow_html=True)
+        f"Total de los {x['departamentos']} departamentos con pronóstico (casi todos los casos del país). Las "
+        "últimas semanas de 2026 todavía se corrigen y las semanas 49 y 50 no estaban publicadas al hacer el "
+        "pronóstico. El margen de incertidumbre suma el de cada departamento, así que es más ancho que el real.",
+        f"Total of the {x['departamentos']} departments with a forecast (almost all of the country's cases). The "
+        "last weeks of 2026 are still being corrected and weeks 49 and 50 were not published when the forecast "
+        "was made. The uncertainty range adds up each department's, so it is wider than the true one.")
+        + '</div>', unsafe_allow_html=True)
     st.write("")
 
 
@@ -653,10 +696,12 @@ def main() -> None:
 
     st.title(t("Pronósticos semanales de dengue · Perú",
                "Weekly dengue forecasts · Peru"))
-    st.markdown('<div class="subtitulo">' + t("Validación por departamento 2015-2025 y seguimiento nacional "
-                                              "2026-2027, frente a líneas base simples",
-                                              "Validation by department 2015-2025 and national follow-up "
-                                              "2026-2027, against simple baselines")
+    st.markdown('<div class="subtitulo">' + t("Un modelo pronostica los casos semanales de dengue y aquí se "
+                                              "comprueba si acierta: por departamento en 2015-2025 y a nivel "
+                                              "nacional en 2026-2027",
+                                              "A model forecasts weekly dengue cases and this panel checks "
+                                              "whether it is right: by department in 2015-2025 and nationally in "
+                                              "2026-2027")
                 + f' · Christian Polo Rosas · <a href="{REPO}">{t("código y método", "code and method")}</a></div>',
                 unsafe_allow_html=True)
     primero, segundo = (DESCARGO_EN, DESCARGO_ES) if IDIOMA["en"] else (DESCARGO_ES, DESCARGO_EN)
@@ -669,18 +714,25 @@ def main() -> None:
                      index=list(vistas()).index(pedida) if pedida in vistas() else 0, key="vista",
                      label_visibility="collapsed")
     if vista == "prospectivo":
-        franja(resumen)
-        vista_prospectivo(cargar_prospectivo())
+        vista_prospectivo(cargar_prospectivo(), resumen)
     elif vista == "serie":
         st.markdown('<div class="nota" style="margin-bottom:0.8rem">' + t(
-            "Pronósticos retrospectivos: cada semana de 2015-2025 se pronosticó usando solo lo que se sabía en ese "
-            "momento. Para 2026-2027 el panel no muestra cifras por departamento.",
-            "Retrospective forecasts: each week of 2015-2025 was forecast using only what was known at the time. "
-            "For 2026-2027 the panel shows no department figures.") + '</div>', unsafe_allow_html=True)
+            "Elige un departamento. Los puntos blancos son los casos que hubo cada semana; la línea celeste es lo "
+            "que el modelo había pronosticado antes, con su margen sombreado; la línea amarilla es la regla "
+            "simple de repetir la última semana. Son años pasados (2015-2025): sirven para ver cuánto acertó. "
+            "Para 2026-2027 el panel no muestra cifras por departamento.",
+            "Pick a department. White dots are the cases each week; the light blue line is what the model had "
+            "forecast beforehand, with its shaded range; the yellow line is the simple rule of repeating the last "
+            "week. These are past years (2015-2025): they show how often it was right. For 2026-2027 the panel "
+            "shows no department figures.") + '</div>', unsafe_allow_html=True)
         vista_serie(tabla, resumen)
     elif vista == "validacion":
         vista_validacion(resumen)
     else:
+        sencillo("<b>Para quien quiera revisar todo.</b> Esta parte explica de dónde salen los datos, qué modelo se "
+                 "usó y cómo repetir cada cálculo. Es más técnica que el resto.",
+                 "<b>For anyone who wants to check everything.</b> This part explains where the data come from, "
+                 "which model was used and how to repeat every calculation. It is more technical than the rest.")
         vista_metodo(tabla, resumen)
 
     st.markdown('<div class="nota" style="margin-top:2rem">' + t(

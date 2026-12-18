@@ -65,8 +65,9 @@ def vistas():
 
 def test_abre_en_lo_prospectivo_con_el_resultado_nulo_visible(vistas):
     es, en = texto(vistas["inicio"]), texto(vistas["inicio_en"])
-    assert "El mismo modelo, sin cambios" in es and "no se distinguió claramente de la persistencia" in es
-    assert "not clearly distinguishable from persistence" in en
+    assert "¿Cuántos casos de dengue habrá en el Perú al empezar 2027?" in es
+    assert "acertó casi igual que una regla simple" in es and "no se distinguió claramente" in es
+    assert "did about as well as a simple rule" in en and "not clearly distinguishable from persistence" in en
     fi = RESUMEN["periodos"]["final"]
     assert f"p = {fi['permutacion_p']:.2f}" in es and f"{fi['wis_relativo_casos']:.2f}" in es
 
@@ -82,7 +83,7 @@ def test_abre_en_la_evaluacion_con_el_descargo(vistas):
     t = texto(vistas["evaluacion_en"])
     assert "not clearly distinguishable from persistence" in t
     assert "does not replace official surveillance" in t
-    assert "not for outbreak, alert or resource-allocation decisions" in t
+    assert "It is not an alert, not for outbreak or resource decisions" in t
     assert "no sirve para decisiones de brote" in t
     fi = RESUMEN["periodos"]["final"]
     assert f"{fi['wis_relativo'][0]:.2f}" in t and f"{fi['wis_relativo_casos']:.2f}" in t
@@ -137,8 +138,8 @@ def test_dependencias_del_panel_sin_lightgbm():
 
 def test_prospectivo_no_muestra_situacion_por_departamento(vistas):
     es, en = texto(vistas["prospectivo"]), texto(vistas["prospectivo_en"])
-    assert "no un aviso" in es and "no concluyente por diseño" in es and "transcripción" in es
-    assert "not a warning" in en and "inconclusive by design" in en
+    assert "No es una alerta" in es and "no concluyente por diseño" in es and "transcripción" in es
+    assert "It is not an alert" in en and "inconclusive by design" in en
     for d in ("Lima", "Piura", "La Libertad", "Lambayeque", "Ica"):
         assert d not in es and d not in en
 
@@ -147,7 +148,7 @@ def test_vista_por_departamento_a_un_clic_y_titulo_honesto(vistas):
     es, en = texto(vistas["inicio"]), texto(vistas["inicio_en"])
     assert "Por departamento (2015-2025)" in es and "By department (2015-2025)" in en
     assert "Pronósticos semanales de dengue por departamento" not in es
-    assert "seguimiento nacional 2026-2027" in es
+    assert "a nivel nacional en 2026-2027" in es
     assert "Departamento (orden alfabético)" in texto(vistas["serie"])
 
 
@@ -159,4 +160,4 @@ def test_grafico_principal_muestra_el_inicio_de_2027(vistas):
     objs = p["pronostico_nacional"][0]["objetivos"]
     assert [o["objetivo"] for o in objs][-2:] == ["2027-SE01", "2027-SE02"]
     es = texto(vistas["inicio"])
-    assert "Suma de los 18 departamentos con pronóstico" in es and "no para anticipar la epidemia" in es
+    assert "Total de los 18 departamentos con pronóstico" in es and "Cómo leer el gráfico" in es

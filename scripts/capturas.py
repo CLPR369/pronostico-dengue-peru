@@ -22,7 +22,7 @@ SALIDA = RAIZ / "reports/figures"
 # Vista -> alto de la ventana. Streamlit desplaza un contenedor interno, así que la captura de página
 # completa no sirve: se usa una ventana alta.
 TITULO = "Pronósticos semanales de dengue · Perú"
-VISTAS = {"prospectivo": 1650, "serie&dep=PIURA": 1250, "validacion": 1300, "metodo": 1050}
+VISTAS = {"prospectivo": 1550, "serie&dep=PIURA": 1250, "validacion": 1300, "metodo": 1050}
 ANCHO = 1400
 CANDIDATOS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",

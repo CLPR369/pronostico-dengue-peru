@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.10.4 (diciembre de 2026): un panel para cualquier lector
+
+- La vista inicial, "Pronóstico 2027", responde en lenguaje simple tres preguntas: cuántos casos espera el modelo para la primera semana de 2027, si ya se sabe si acertó y si es un buen modelo.
+- El gráfico usa nombres llanos y trae una guía de lectura. El detalle técnico pasa a un desplegable.
+- Cada pestaña abre con un resumen en pocas palabras. El descargo se reescribió en lenguaje simple.
+
 ## 0.10.3 (diciembre de 2026): el inicio de 2027 a la vista
 
 - Gráfico principal de la vista en curso: casos nacionales de 2026 y el pronóstico registrado para las semanas 51-52 de 2026 y 1-2 de 2027, con semanas y meses en el eje x y una línea donde empieza 2027. Solo la suma nacional; nada por departamento.
