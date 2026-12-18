@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.3.0 (diciembre de 2026): primer modelo
+
+- Modelo LightGBM global por horizonte que aprende la corrección logarítmica a la persistencia; se entrena con la misma vista retrasada que usan las líneas base y se reentrena cada año.
+- Intervalos de 23 cuantiles a partir de los errores fuera de muestra pasados.
+- Índices Niño 3.4 y Niño 1+2 calculados como el ONI desde ERSSTv5 (NOAA NCEI), con 2 meses de rezago.
+- Ablación con y sin El Niño, prueba de Diebold-Mariano, resultados por año y por departamento, importancia de variables.
+- Resultado: empate con la persistencia (WIS relativo 1,00; IC 0,95-1,06). El Niño no mejora el pronóstico a 1-4 semanas.
+- Registro de configuraciones probadas (`docs/REGISTRO.md`).
+
 ## 0.2.0 (diciembre de 2026): líneas base y sistema de evaluación
 
 - Contrato de información (`docs/CONTRATO.md`), escrito antes del código: qué ve cada pronóstico en cada semana de origen, regla de la línea base de referencia, métricas, intervalos de confianza y sellado de 2025.

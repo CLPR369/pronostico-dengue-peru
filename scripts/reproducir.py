@@ -4,7 +4,7 @@
     uv run python scripts/reproducir.py --descargar   # descarga el CSV del portal y parte de cero
     uv run python scripts/reproducir.py --sin-crudo   # usa la tabla agregada incluida en el repo
 
-Pasos: verificación SHA-256 -> auditoría y tabla departamento × semana -> líneas base -> pruebas.
+Pasos: verificación SHA-256 -> auditoría y tabla departamento × semana -> líneas base -> modelo -> pruebas.
 """
 from __future__ import annotations
 
@@ -65,6 +65,7 @@ def main() -> None:
         verificar_hashes(a.crudo)
         correr("scripts/auditar.py", "--crudo", str(a.crudo))
     correr("scripts/evaluar_lineas_base.py")
+    correr("scripts/evaluar_modelo.py")
     correr("-m", "pytest", "-q")
 
 

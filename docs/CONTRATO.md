@@ -60,4 +60,7 @@ Las líneas base se evalúan también con la serie sin filas idénticas (`casos_
 
 ## Cambios posteriores
 
-Ninguno por ahora.
+**2026-12-17 (v0.3.0, antes de entrenar el modelo).** Índices de El Niño:
+- El servidor del Centro de Predicción Climática de la NOAA (donde se publica el ONI) no respondió desde la máquina de trabajo. Se usan los índices de temperatura superficial del mar ERSSTv5 que publica NOAA NCEI, que son la misma base de datos del ONI, y se calcula el ONI con su misma fórmula (anomalía, promedio de 3 meses). Las anomalías usan la climatología de 1981-2010, anterior a todo el periodo evaluado.
+- Además de Niño 3.4 (base del ONI) se agrega **Niño 1+2**, la región frente a la costa norte del Perú, base del índice costero (ICEN) que usa el ENFEN. Motivo: los brotes de 2017 y 2023 coincidieron con El Niño costero, que el ONI no captura bien.
+- Se mantiene el rezago de 2 meses y la comparación con y sin estos índices.

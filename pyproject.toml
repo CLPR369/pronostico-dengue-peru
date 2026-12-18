@@ -1,6 +1,6 @@
 [project]
 name = "pronostico-dengue-peru"
-version = "0.2.0"
+version = "0.3.0"
 description = "Pronóstico semanal de dengue por departamento en el Perú, con validación retrospectiva frente a líneas base"
 requires-python = "==3.11.*"
 dependencies = [
@@ -8,6 +8,7 @@ dependencies = [
   "pyarrow",
   "numpy",
   "matplotlib",
+  "lightgbm>=4.3",
 ]
 
 [project.optional-dependencies]

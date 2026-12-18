@@ -1,6 +1,6 @@
 # Pronóstico semanal de dengue por departamento en el Perú
 
-**Estado: en construcción (v0.2.0, líneas base y sistema de evaluación).** Todavía no hay modelo de aprendizaje automático.
+**Estado: en construcción (v0.3.0, primer modelo).** Faltan la prueba de estrés 2023-2024, la prueba final 2025 y el dashboard.
 
 El objetivo es pronosticar, con 1 a 4 semanas de anticipación, los casos de dengue notificados en 18 departamentos del Perú, y evaluar con rigor si un modelo de aprendizaje automático supera a líneas base simples. La evaluación es retrospectiva: se simula cada semana de 2015 a 2025 usando solo los datos disponibles hasta esa semana.
 
@@ -19,7 +19,25 @@ Detalle completo en [docs/DATOS.md](docs/DATOS.md).
 
 ![Casos por departamento y año](reports/figures/03_departamento_anio.png)
 
-## Líneas base: la vara que el modelo tendrá que superar
+## Resultado principal hasta ahora: el modelo empata con la persistencia
+
+Un modelo LightGBM global (uno por horizonte, común a los 18 departamentos) que aprende a corregir la persistencia con las semanas previas, la estación, el total nacional y los índices de El Niño **no supera a la persistencia** en 2015-2022:
+
+| Método | WIS relativo a persistencia (IC 95 %) | Cobertura del intervalo 80 % | Veredicto |
+|---|---|---|---|
+| LightGBM con El Niño | 1,00 (0,95-1,06) | 79 % | empate |
+| LightGBM sin El Niño | 0,98 (0,92-1,04) | 79 % | empate |
+
+- Ningún horizonte muestra una diferencia significativa (Diebold-Mariano, p > 0,2).
+- **El Niño no mejora el pronóstico a 1-4 semanas:** el modelo con los índices es 2 % peor que sin ellos (IC 1,00-1,04). Esto no dice que El Niño no influya en el dengue; dice que, con dos meses de rezago y a este horizonte, la información ya está en los casos recientes.
+- El modelo gana en algunos años (2017 y 2022: 14-18 % menos error) y pierde en otros (2015 y 2018: 15-17 % más).
+- Hiperparámetros sin ajustar y todas las configuraciones probadas anotadas en [docs/REGISTRO.md](docs/REGISTRO.md).
+
+![Modelo frente a persistencia](reports/figures/07_modelo_wis_relativo.png)
+
+![Piura con el modelo](reports/figures/09_modelo_ejemplo_piura.png)
+
+## Líneas base: la vara que el modelo tiene que superar
 
 En el periodo de desarrollo (2015-2022, 414 semanas de origen, 18 departamentos), con el escenario central de retraso de notificación:
 
@@ -55,7 +73,7 @@ Las decisiones de qué se pronostica, cómo se valida y con qué métricas se fi
 |---|---|---|
 | v0.1.0 | Auditoría, diccionario de datos, tabla departamento × semana, decisiones previas | listo |
 | v0.2.0 | Líneas base y sistema de evaluación | listo |
-| v0.3.0 | Modelo con semanas previas e índice El Niño, con intervalos | pendiente |
+| v0.3.0 | Modelo con semanas previas e índices de El Niño, con intervalos | listo |
 | v0.4.0 | Calibración, brotes 2023-2024, retraso de notificación y prueba final 2025 | pendiente |
 | v1.0.0 | Dashboard interactivo y resultados | pendiente |
 
@@ -72,6 +90,8 @@ uv run python scripts/reproducir.py --sin-crudo   # sin descargar: evalúa desde
 ## Datos
 
 Ministerio de Salud del Perú, Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú). [Vigilancia Epidemiológica de dengue](https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue), Plataforma Nacional de Datos Abiertos, versión del 21 de octubre de 2026. Licencia Open Data Commons Attribution (ODC-BY).
+
+Índices de El Niño: NOAA NCEI, [ERSSTv5](https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/) (Niño 3.4 y Niño 1+2), dominio público. Copia fijada con SHA-256 en `data/external`.
 
 El repositorio solo contiene agregados por departamento y semana; los registros individuales no se publican.
 

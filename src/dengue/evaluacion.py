@@ -68,3 +68,22 @@ def veredicto(lo: float, hi: float) -> str:
     if lo > 1:
         return "peor que la referencia"
     return "empate"
+
+
+def diebold_mariano(perdida_a: np.ndarray, perdida_b: np.ndarray, rezagos: int = 13) -> tuple[float, float]:
+    """Prueba de Diebold-Mariano (dos colas) sobre series de pérdida por origen.
+
+    Varianza de Newey-West con `rezagos` autocovarianzas. Devuelve (estadístico, valor p).
+    Estadístico negativo: A tiene menor pérdida que B.
+    """
+    from math import erf, sqrt
+
+    d = np.asarray(perdida_a, dtype=float) - np.asarray(perdida_b, dtype=float)
+    n = len(d)
+    dc = d - d.mean()
+    var = dc @ dc / n
+    for k in range(1, rezagos + 1):
+        var += 2 * (1 - k / (rezagos + 1)) * (dc[k:] @ dc[:-k]) / n
+    est = d.mean() / sqrt(var / n)
+    p = 2 * (1 - 0.5 * (1 + erf(abs(est) / sqrt(2))))
+    return float(est), float(p)

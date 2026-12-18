@@ -69,4 +69,4 @@ Los intervalos de las líneas base salen de la distribución de sus errores pasa
 
 ## Cambios posteriores
 
-Ninguno por ahora.
+- 2026-12-17: los índices de El Niño cambian de fuente y se agrega Niño 1+2. Detalle y motivo en `docs/CONTRATO.md`.
