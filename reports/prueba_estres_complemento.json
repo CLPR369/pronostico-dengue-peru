@@ -1,0 +1,10 @@
+{
+  "nota": "Calculado después de la prueba de estrés, con los mismos pronósticos (verificados).",
+  "permutacion_p": {
+    "media_movil": 0.015992003998001,
+    "estacional": 0.0069965017491254375,
+    "climatologia": 0.0069965017491254375,
+    "lgbm_sin_enso": 0.06046976511744128,
+    "lgbm_con_enso": 0.08995502248875563
+  }
+}

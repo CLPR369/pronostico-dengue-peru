@@ -78,6 +78,8 @@ def metricas(c: Corrida, esc: arnes.Escenario, metodos=None) -> dict:
             c.series.departamentos, cub80.mean(axis=(1, 2)).round(3).tolist(), strict=True))
         p = diagnosticos.pit(c.y, c.q[m])
         r["pit_histograma"] = np.histogram(p, bins=10, range=(0, 1))[0].tolist()
+        if m != REF:
+            r["permutacion_p"] = diagnosticos.prueba_permutacion(c.w[m], w_ref)
         out["metodos"][m] = r
     return out
 
