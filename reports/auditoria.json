@@ -1,0 +1,513 @@
+{
+  "filas": 1065274,
+  "anios": [
+    2000,
+    2025
+  ],
+  "departamentos": 23,
+  "distritos": 662,
+  "registros_con_texto_reparado": 43296,
+  "filas_duplicadas_exactas": 148787,
+  "ubigeos_con_nombres_distintos": 0,
+  "pct_vacios": {
+    "localidad": 5.06,
+    "localcod": 14.05
+  },
+  "enfermedad": {
+    "DENGUE SIN SIGNOS DE ALARMA": 944670,
+    "DENGUE CON SIGNOS DE ALARMA": 116407,
+    "DENGUE GRAVE": 4197
+  },
+  "tipo_dx": {
+    "C": 955112,
+    "P": 110162
+  },
+  "sexo": {
+    "F": 572211,
+    "M": 493063
+  },
+  "edad_anios": {
+    "mediana": 28.0,
+    "p05": 5.0,
+    "p95": 66.0,
+    "sin_dato_o_implausible": 14
+  },
+  "semana_53_en_anio_de_52": 81,
+  "por_anio": [
+    {
+      "ano": 2000,
+      "casos": 5557,
+      "pct_probables": 83.93,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.0,
+      "departamentos": 11,
+      "distritos": 90,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 6.73
+    },
+    {
+      "ano": 2001,
+      "casos": 23526,
+      "pct_probables": 93.93,
+      "pct_con_signos": 0.0,
+      "pct_graves": 1.06,
+      "departamentos": 14,
+      "distritos": 181,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 13.23
+    },
+    {
+      "ano": 2002,
+      "casos": 8086,
+      "pct_probables": 74.31,
+      "pct_con_signos": null,
+      "pct_graves": 0.17,
+      "departamentos": 15,
+      "distritos": 143,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 8.62
+    },
+    {
+      "ano": 2003,
+      "casos": 3349,
+      "pct_probables": 84.83,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.45,
+      "departamentos": 12,
+      "distritos": 108,
+      "semanas_del_anio": 53,
+      "casos_semana_53": 27,
+      "pct_filas_repetidas": 3.05
+    },
+    {
+      "ano": 2004,
+      "casos": 9547,
+      "pct_probables": 82.72,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.36,
+      "departamentos": 13,
+      "distritos": 165,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 7.56
+    },
+    {
+      "ano": 2005,
+      "casos": 5640,
+      "pct_probables": 56.6,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.27,
+      "departamentos": 16,
+      "distritos": 161,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 5.02
+    },
+    {
+      "ano": 2006,
+      "casos": 4022,
+      "pct_probables": 69.69,
+      "pct_con_signos": 0.0,
+      "pct_graves": null,
+      "departamentos": 14,
+      "distritos": 141,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 5.1
+    },
+    {
+      "ano": 2007,
+      "casos": 6344,
+      "pct_probables": 56.38,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.55,
+      "departamentos": 15,
+      "distritos": 159,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 8.59
+    },
+    {
+      "ano": 2008,
+      "casos": 12824,
+      "pct_probables": 47.28,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.27,
+      "departamentos": 14,
+      "distritos": 149,
+      "semanas_del_anio": 53,
+      "casos_semana_53": 380,
+      "pct_filas_repetidas": 11.99
+    },
+    {
+      "ano": 2009,
+      "casos": 13407,
+      "pct_probables": 0.09,
+      "pct_con_signos": 0.0,
+      "pct_graves": 0.08,
+      "departamentos": 15,
+      "distritos": 189,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 81,
+      "pct_filas_repetidas": 11.6
+    },
+    {
+      "ano": 2010,
+      "casos": 16842,
+      "pct_probables": 0.0,
+      "pct_con_signos": 0.8,
+      "pct_graves": 0.23,
+      "departamentos": 14,
+      "distritos": 169,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 10.83
+    },
+    {
+      "ano": 2011,
+      "casos": 28084,
+      "pct_probables": 0.0,
+      "pct_con_signos": 12.49,
+      "pct_graves": 0.63,
+      "departamentos": 15,
+      "distritos": 183,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 39.18
+    },
+    {
+      "ano": 2012,
+      "casos": 28505,
+      "pct_probables": null,
+      "pct_con_signos": 17.06,
+      "pct_graves": 0.7,
+      "departamentos": 16,
+      "distritos": 222,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 16.52
+    },
+    {
+      "ano": 2013,
+      "casos": 13091,
+      "pct_probables": null,
+      "pct_con_signos": 26.58,
+      "pct_graves": 0.55,
+      "departamentos": 18,
+      "distritos": 196,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 5.73
+    },
+    {
+      "ano": 2014,
+      "casos": 17234,
+      "pct_probables": 0.07,
+      "pct_con_signos": 24.39,
+      "pct_graves": 0.53,
+      "departamentos": 16,
+      "distritos": 210,
+      "semanas_del_anio": 53,
+      "casos_semana_53": 232,
+      "pct_filas_repetidas": 6.75
+    },
+    {
+      "ano": 2015,
+      "casos": 35816,
+      "pct_probables": null,
+      "pct_con_signos": 17.61,
+      "pct_graves": 0.34,
+      "departamentos": 18,
+      "distritos": 230,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 4.99
+    },
+    {
+      "ano": 2016,
+      "casos": 25160,
+      "pct_probables": 10.19,
+      "pct_con_signos": 13.44,
+      "pct_graves": 0.49,
+      "departamentos": 18,
+      "distritos": 249,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 6.23
+    },
+    {
+      "ano": 2017,
+      "casos": 68290,
+      "pct_probables": 13.16,
+      "pct_con_signos": 11.23,
+      "pct_graves": 0.34,
+      "departamentos": 19,
+      "distritos": 329,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 14.06
+    },
+    {
+      "ano": 2018,
+      "casos": 4698,
+      "pct_probables": 28.1,
+      "pct_con_signos": 23.65,
+      "pct_graves": 1.36,
+      "departamentos": 19,
+      "distritos": 179,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 2.41
+    },
+    {
+      "ano": 2019,
+      "casos": 15287,
+      "pct_probables": 16.43,
+      "pct_con_signos": 19.33,
+      "pct_graves": 1.03,
+      "departamentos": 19,
+      "distritos": 246,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 7.08
+    },
+    {
+      "ano": 2020,
+      "casos": 47932,
+      "pct_probables": 23.84,
+      "pct_con_signos": 12.28,
+      "pct_graves": 0.47,
+      "departamentos": 19,
+      "distritos": 338,
+      "semanas_del_anio": 53,
+      "casos_semana_53": 1183,
+      "pct_filas_repetidas": 9.74
+    },
+    {
+      "ano": 2021,
+      "casos": 44791,
+      "pct_probables": 10.95,
+      "pct_con_signos": 8.44,
+      "pct_graves": 0.29,
+      "departamentos": 21,
+      "distritos": 422,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 5.22
+    },
+    {
+      "ano": 2022,
+      "casos": 63217,
+      "pct_probables": 10.37,
+      "pct_con_signos": 12.19,
+      "pct_graves": 0.34,
+      "departamentos": 20,
+      "distritos": 446,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 6.33
+    },
+    {
+      "ano": 2023,
+      "casos": 256641,
+      "pct_probables": 1.96,
+      "pct_con_signos": 11.35,
+      "pct_graves": 0.4,
+      "departamentos": 20,
+      "distritos": 540,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 13.95
+    },
+    {
+      "ano": 2024,
+      "casos": 271531,
+      "pct_probables": 1.53,
+      "pct_con_signos": 9.59,
+      "pct_graves": 0.27,
+      "departamentos": 22,
+      "distritos": 561,
+      "semanas_del_anio": 52,
+      "casos_semana_53": 0,
+      "pct_filas_repetidas": 21.06
+    },
+    {
+      "ano": 2025,
+      "casos": 35853,
+      "pct_probables": 0.57,
+      "pct_con_signos": 17.41,
+      "pct_graves": 0.52,
+      "departamentos": 20,
+      "distritos": 433,
+      "semanas_del_anio": 53,
+      "casos_semana_53": 337,
+      "pct_filas_repetidas": 5.74
+    }
+  ],
+  "senal_criterio": {
+    "anios": [
+      2010,
+      2022
+    ],
+    "min_casos": 500,
+    "min_anios_con_casos": 8
+  },
+  "senal_por_departamento": [
+    {
+      "departamento": "PIURA",
+      "casos": 103281,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "LORETO",
+      "casos": 69103,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "UCAYALI",
+      "casos": 35928,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "MADRE DE DIOS",
+      "casos": 29182,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "SAN MARTIN",
+      "casos": 23686,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "TUMBES",
+      "casos": 22318,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "ICA",
+      "casos": 21324,
+      "anios_con_casos": 8,
+      "con_senal": true
+    },
+    {
+      "departamento": "JUNIN",
+      "casos": 17695,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "LA LIBERTAD",
+      "casos": 14745,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "CAJAMARCA",
+      "casos": 14303,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "CUSCO",
+      "casos": 10472,
+      "anios_con_casos": 11,
+      "con_senal": true
+    },
+    {
+      "departamento": "LAMBAYEQUE",
+      "casos": 9879,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "AMAZONAS",
+      "casos": 8929,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "AYACUCHO",
+      "casos": 8889,
+      "anios_con_casos": 9,
+      "con_senal": true
+    },
+    {
+      "departamento": "HUANUCO",
+      "casos": 7593,
+      "anios_con_casos": 13,
+      "con_senal": true
+    },
+    {
+      "departamento": "ANCASH",
+      "casos": 6063,
+      "anios_con_casos": 10,
+      "con_senal": true
+    },
+    {
+      "departamento": "LIMA",
+      "casos": 3474,
+      "anios_con_casos": 12,
+      "con_senal": true
+    },
+    {
+      "departamento": "PASCO",
+      "casos": 1870,
+      "anios_con_casos": 12,
+      "con_senal": true
+    },
+    {
+      "departamento": "PUNO",
+      "casos": 179,
+      "anios_con_casos": 8,
+      "con_senal": false
+    },
+    {
+      "departamento": "CALLAO",
+      "casos": 26,
+      "anios_con_casos": 4,
+      "con_senal": false
+    },
+    {
+      "departamento": "AREQUIPA",
+      "casos": 7,
+      "anios_con_casos": 1,
+      "con_senal": false
+    },
+    {
+      "departamento": "MOQUEGUA",
+      "casos": 1,
+      "anios_con_casos": 1,
+      "con_senal": false
+    }
+  ],
+  "departamentos_con_senal": [
+    "PIURA",
+    "LORETO",
+    "UCAYALI",
+    "MADRE DE DIOS",
+    "SAN MARTIN",
+    "TUMBES",
+    "ICA",
+    "JUNIN",
+    "LA LIBERTAD",
+    "CAJAMARCA",
+    "CUSCO",
+    "LAMBAYEQUE",
+    "AMAZONAS",
+    "AYACUCHO",
+    "HUANUCO",
+    "ANCASH",
+    "LIMA",
+    "PASCO"
+  ],
+  "sha256": "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba"
+}
