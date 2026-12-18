@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.9.2 (diciembre de 2026): revisión antes de publicar
+
+- Historial: las versiones v0.1.0 a v0.4.0 contenían en `docs/DATOS.md` y `reports/auditoria.json` la edad máxima y cinco porcentajes anuales que permitían deducir celdas ocultas. Se reemplazaron en los commits antiguos antes de publicar; los identificadores de commit cambiaron (correspondencia en `docs/PRERREGISTRO.md`). El código y la huella del prerregistro no cambian.
+- README: sección "Qué no se puede concluir"; la prueba final se describe como fijada de antemano con registro autodeclarado; hipótesis sobre la calibración baja de Ica y Ayacucho; independencia institucional; aviso de que el panel tarda en despertar.
+- Panel: independencia institucional en el pie, totales de 2025 vistos en la auditoría y nota sobre Ica y Ayacucho en el método.
+- `CITATION.cff` para citar el repositorio.
+
 ## 0.9.1 (diciembre de 2026): antes de publicar
 
 - Titular: "no se distinguió claramente de la persistencia", con una línea que explica por qué 0,93 en escala log y 1,13 en número de casos no se contradicen.

@@ -1,20 +1,20 @@
 # Pronóstico semanal de dengue por departamento en el Perú
 
-> **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** No es un producto oficial del Ministerio de Salud.
+> **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú y no es una fuente oficial.
 
-**Estado: v0.9.1.** Falta la publicación.
+**Estado: v0.9.2.** Falta la publicación.
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
 - **What I found:** the model was **not clearly distinguishable from persistence**. In 2025 its relative error was 0.93 on the log scale but 1.13 (worse) in number of cases; the permutation test gave p = 0.25. Its 80 % intervals were well calibrated overall, but not in two departments.
 - **What I learned:** a simple baseline is hard to beat at 1-4 weeks; a careful evaluation (reporting delay, interval checks, a plan fixed in advance) matters more than the model; the same code gives slightly different numbers on Windows and Linux.
-- The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish.
+- The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish ([leer en español](#resultado)).
 
 ![Panel: evaluation view](reports/figures/panel_evaluacion.png)
 
 ¿Puede un modelo de aprendizaje automático pronosticar mejor que una regla simple los casos de dengue que se notificarán en las próximas 1 a 4 semanas en 18 departamentos del Perú? Este proyecto responde con una validación retrospectiva: cada semana de 2015 a 2025 se simula usando solo los datos que habrían estado disponibles en ese momento. El modelo, el criterio de fallo y una huella del código se fijaron en un commit **antes** de mirar 2023-2025 ([docs/PRERREGISTRO.md](docs/PRERREGISTRO.md)). Ese registro es autodeclarado: se hizo el mismo día que las pruebas, en un repositorio local, y los totales nacionales de 2025 ya se habían visto en la auditoría; el historial de git muestra el orden de los pasos, pero no prueba cuándo se dieron.
 
-**Resultado prerregistrado (2025):** WIS relativo a la persistencia 0,93 (IC bootstrap nominal 95 %, cobertura empírica ≈84 %: 0,84-0,98; permutación p = 0,25); en número de casos, 1,13 (peor). 2015-2022: sin diferencia detectable (0,98). 2023-2024, un solo brote: 0,86, sugestivo y exploratorio. **Conclusión: el modelo no supera claramente a la persistencia.**
+**Resultado de la prueba final fijada de antemano (2025, registro autodeclarado):** WIS relativo a la persistencia 0,93 (IC bootstrap nominal 95 %, cobertura empírica ≈84 %: 0,84-0,98; permutación p = 0,25); en número de casos, 1,13 (peor). 2015-2022: sin diferencia detectable (0,98). 2023-2024, un solo brote: 0,86, sugestivo y exploratorio. **Conclusión: el modelo no supera claramente a la persistencia.**
 
 El IC excluye el 1 y la permutación no, porque son métodos distintos: el IC bootstrap resultó demasiado estrecho (en simulación cubre ≈84 %, no 95 %), mientras que la prueba de permutación es exacta si los dos métodos son igual de buenos; por eso la conclusión se apoya en la permutación. La escala logarítmica (la métrica principal, fijada en la v0.2.0 antes del modelo) mide errores relativos y da el mismo peso a cada departamento; en número de casos pesan más las semanas y los departamentos con muchos casos.
 
@@ -43,10 +43,18 @@ Un WIS relativo menor que 1 significa menos error que la persistencia. La métri
 
 Los intervalos se obtienen remuestreando bloques de 13 semanas. Una simulación con métodos intercambiables mostró que el intervalo "del 95 %" contiene el valor verdadero solo el 84 % de las veces: con 8 años de datos y pocos brotes hay menos información de la que parece. Por eso se reporta también una prueba de permutación por bloques, que es exacta bajo la hipótesis de igualdad. Con bloques de 26 semanas, el intervalo de 2015-2022 es 0,98 (0,92-1,06); los bloques más largos no arreglan el problema, porque quedan muy pocos bloques ([reports/sensibilidad.json](reports/sensibilidad.json)).
 
+## Qué no se puede concluir
+
+- Que el modelo sea mejor que la persistencia: ninguna prueba lo distingue con claridad y en número de casos fue peor en 2025.
+- Que sirva para alerta temprana o para asignar recursos: no se evaluó en uso real y la detección de semanas altas fue igual a la de la persistencia.
+- Que El Niño no influya en el dengue: solo se probó que no mejora el pronóstico a 1-4 semanas.
+- Que los resultados valgan con el retraso real: el retraso es simulado y se evaluó contra datos ya corregidos por el portal.
+- Que el error de un departamento refleje el trabajo de su oficina regional de salud.
+
 ## Lo que mostró la evaluación
 
 - **El Niño no mejora el pronóstico a 1-4 semanas.** Con los índices Niño 3.4 y Niño 1+2, el error frente al modelo sin ellos fue 1,02 (1,00-1,04) en desarrollo (permutación p = 0,10). En desarrollo, el modelo con El Niño obtuvo 1,00 (0,95-1,06) frente a la persistencia. Por la regla de empate fijada de antemano se eligió el modelo más simple, sin El Niño. En las pruebas, la versión con El Niño obtuvo 0,87 (0,80-0,99) en 2023-2024 y 0,96 (0,87-1,01) en 2025. Esto no dice que El Niño no influya en el dengue; dice que, a este horizonte, su efecto ya está en los casos recientes.
-- **Los intervalos están bien calibrados en conjunto, no en todos los departamentos.** La cobertura del 80 % fue de 79 % en desarrollo y se mantiene en los cuatro horizontes. El 53 % de los valores observados cae en la mitad inferior del pronóstico: el modelo tiende a sobreestimar un poco. **Ica (58 %) y Ayacucho (64 %): calibración baja; intervalos poco fiables.** Son departamentos donde el dengue llegó hace poco.
+- **Los intervalos están bien calibrados en conjunto, no en todos los departamentos.** La cobertura del 80 % fue de 79 % en desarrollo y se mantiene en los cuatro horizontes. El 53 % de los valores observados cae en la mitad inferior del pronóstico: el modelo tiende a sobreestimar un poco. **Ica (58 %) y Ayacucho (64 %): calibración baja; intervalos poco fiables.** Son departamentos donde el dengue llegó hace poco. La causa no se estudió: puede venir del retraso supuesto o de esa llegada reciente (hipótesis, no verificada), y no dice nada sobre la calidad de la notificación local.
 - **Semanas altas.** Para detectar las semanas por encima del percentil 90 histórico de cada departamento (22 % de las semanas evaluadas), la precisión promedio del modelo fue 0,80 y la de la persistencia 0,79. No hay capacidad de detección de brotes demostrada.
 - **El departamento importa de verdad.** Si se barajan los departamentos, el error del modelo de 2022 sube entre 14 % y 24 %: el modelo usa el nivel y la escala propios de cada serie.
 - **Índice de El Niño validado.** El índice calculado aquí desde ERSSTv5 coincide con el ONI oficial de NOAA: correlación 0,99, diferencia media absoluta de 0,08 °C y la misma fase (Niño, Niña o neutro) el 98 % de los meses.
@@ -112,6 +120,8 @@ uv run --with-requirements app/requirements.txt pytest tests/test_panel_app.py
 uv run --with-requirements app/requirements.txt --with playwright python scripts/capturas.py   # rehace las capturas con el Chrome o Edge instalado
 ```
 
+En Streamlit Community Cloud la app se suspende si nadie la usa; la primera visita puede tardar unos 30 segundos en despertarla.
+
 Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes, sin LightGBM), para que arranque rápido y no cambien la huella del prerregistro.
 
 ## Hoja de ruta
@@ -124,6 +134,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.4.0 | Calibración, retraso, prueba de estrés 2023-2024 y prueba final 2025 | listo |
 | v0.5.0 | Verificación: reproducción en Linux, supresión complementaria, tabla para el panel | listo |
 | v0.9.0 | Panel interactivo | listo |
+| v0.9.2 | Revisión antes de publicar: historial sin valores deducibles, textos de lo que no se puede concluir | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si usas este trabajo, cítalo así."
+title: "Pronóstico semanal de dengue por departamento en el Perú: validación retrospectiva frente a líneas base"
+type: software
+authors:
+  - family-names: "Polo Rosas"
+    given-names: "Christian"
+version: "0.9.2"
+date-released: "2026-12-18"
+license: MIT
+repository-code: "https://github.com/CLPR369/pronostico-dengue-peru"
+keywords:
+  - dengue
+  - forecasting
+  - Peru
+  - public health
+  - LightGBM
+references:
+  - type: data
+    title: "Vigilancia Epidemiológica de dengue"
+    authors:
+      - name: "Ministerio de Salud del Perú, Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú)"
+    publisher:
+      name: "Plataforma Nacional de Datos Abiertos"
+    url: "https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue"
+    license: ODC-By-1.0

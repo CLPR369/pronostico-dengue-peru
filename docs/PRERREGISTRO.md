@@ -1,6 +1,6 @@
 # Prerregistro de las pruebas de estrés (2023-2024) y final (2025)
 
-Escrito el 2026-12-18 (fecha UTC; en hora de Lima, 17 de diciembre a las 22:55, que es la fecha del commit `8852a79`), después de la v0.3.0 y **antes** de pronosticar cualquier semana de 2023, 2024 o 2025. Completa `docs/DECISIONES.md` y `docs/CONTRATO.md`.
+Escrito el 2026-12-18 (fecha UTC; en hora de Lima, 17 de diciembre a las 22:55, que es la fecha del commit `55a7843`), después de la v0.3.0 y **antes** de pronosticar cualquier semana de 2023, 2024 o 2025. Completa `docs/DECISIONES.md` y `docs/CONTRATO.md`.
 
 ## Modelo congelado
 
@@ -33,9 +33,22 @@ La huella cubre `arnes.py`, `enso.py`, `evaluacion.py`, `lineas_base.py`, `model
 - Un intervalo de confianza que incluye 1 se describe como "no se detecta diferencia" y se indica qué margen no descarta. No se dice "empata" ni "es equivalente".
 - Todas las conclusiones dependen de los supuestos de retraso de notificación (`docs/CONTRATO.md`, sección 1).
 
+## Historial reescrito antes de publicar (2026-12-18)
+
+Antes de hacer público el repositorio se encontró que las versiones v0.1.0 a v0.4.0 de `docs/DATOS.md` y `reports/auditoria.json` publicaban la edad máxima y cinco porcentajes anuales nacionales que permitían deducir celdas ocultas de 1 a 4 casos (la fuga que la v0.5.0 corrigió en los archivos vigentes). Para que el historial público no las contenga, se reemplazaron esos valores en los commits antiguos (y la figura `02_probables_por_anio.png` por su versión corregida). Ningún archivo de código cambió: la huella del prerregistro es la misma. Las fechas, los autores, los mensajes y el orden de los commits se conservan, pero sus identificadores cambian:
+
+| Paso | Identificador original | Identificador publicado |
+|---|---|---|
+| Prerregistro | `8852a79` | `55a7843` |
+| Diagnósticos y script de las pruebas únicas | `af9dc77` | `d6bb7da` |
+| Resultado de la prueba de estrés | `c1eee51` | `2635ab6` |
+| Resultado de la prueba final | `b496e4e` | `b4ea92a` |
+
+Los identificadores originales nunca se publicaron ni tuvieron un ancla externa, así que no probaban nada que los nuevos no prueben. Los archivos `reports/prueba_*.json` y `data/panel/resumen.json` se actualizaron con los identificadores nuevos.
+
 ## Después de las pruebas (añadido el 2026-12-18)
 
-- **Estrés 2023-2024** (commit `c1eee51`): pasa. WIS relativo 0,86 (IC 0,79-0,98), cobertura del 80 % de 86 %.
-- **Final 2025** (commit `b496e4e`): pasa. WIS relativo 0,93 (IC 0,84-0,98), cobertura del 80 % de 86 %.
+- **Estrés 2023-2024** (commit `2635ab6`): pasa. WIS relativo 0,86 (IC 0,79-0,98), cobertura del 80 % de 86 %.
+- **Final 2025** (commit `b4ea92a`): pasa. WIS relativo 0,93 (IC 0,84-0,98), cobertura del 80 % de 86 %.
 - En el periodo de desarrollo, antes de las pruebas, una simulación mostró que el IC por bootstrap cubre 84 % en lugar de 95 %. Por eso se añadió una prueba de permutación por bloques. En la prueba final se calculó en la misma ejecución; en la de estrés se calculó después (`scripts/complemento_estres.py`), regenerando los pronósticos con el mismo código y comprobando que el WIS coincide exactamente.
 - Ningún modelo, parámetro ni criterio cambió después de ver estos resultados.

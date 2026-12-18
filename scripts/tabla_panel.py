@@ -29,7 +29,7 @@ GUARDADOS = {"desarrollo": ("evaluacion_v04", "central"), "estres": ("prueba_est
              "final": ("prueba_final", "resultado")}
 COBERTURA_BAJA = 0.70
 NOMBRE_METODO = {informe.PRINCIPAL: "modelo", informe.REF: "persistencia"}
-COMMIT_PRERREGISTRO = "8852a79dfd6f32bb5f5dff3d1159cc56bd64d4fd"
+COMMIT_PRERREGISTRO = "55a784328cac16d1a26b2d212676099b1899f1df"
 FECHA_PRERREGISTRO = "2026-12-17 22:55 (hora de Lima, UTC-5)"
 SHA_DATOS = "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba"
 ANIOS_SENAL = (2010, 2022)

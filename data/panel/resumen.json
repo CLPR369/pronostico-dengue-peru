@@ -1,7 +1,7 @@
 {
   "version_esquema": "1",
-  "commit_estres": "af9dc77943866bf557d1ad3e7428b9fd5d9016c5",
-  "commit_final": "c1eee51ef65a399d4becb02c42aa3d9f5bdf7e75",
+  "commit_estres": "d6bb7dad461989af3dec772d6ee5d1060817ec5a",
+  "commit_final": "2635ab6ffe6a6826e658675a142334725cd35571",
   "cobertura_real_ic_bootstrap": 0.84,
   "periodos": {
     "desarrollo": {
@@ -254,7 +254,7 @@
   },
   "criterio_senal": "al menos 500 casos y casos en al menos 8 años entre 2010 y 2022",
   "prerregistro": {
-    "commit": "8852a79dfd6f32bb5f5dff3d1159cc56bd64d4fd",
+    "commit": "55a784328cac16d1a26b2d212676099b1899f1df",
     "fecha": "2026-12-17 22:55 (hora de Lima, UTC-5)",
     "huella": "03886d28e8a2985f7299aa378b0284acd28003ec187337cbb501bfc906f87490"
   },

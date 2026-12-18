@@ -277,7 +277,9 @@ def vista_metodo(t: pd.DataFrame, r: dict) -> None:
 **What is forecast.** Dengue cases reported to the national surveillance system (CDC Peru, Ministry of
 Health) by week of symptom onset, 1 to 4 weeks ahead, in the 18 departments with enough cases. Reported cases
 are not incidence: fewer reports can mean less surveillance, and case definitions (confirmed, probable) and
-surveillance practices vary across regional health offices (DIRESA) and over time.
+surveillance practices vary across regional health offices (DIRESA) and over time. Low coverage in Ica and
+Ayacucho was not studied: it may come from the assumed reporting delay or from dengue arriving there recently,
+and it says nothing about the quality of local reporting.
 
 **How it was validated.** Rolling origin: every week of 2015-2025 is forecast again using only the data that
 would have been available then, with the model retrained once a year. The reporting delay is an assumption
@@ -288,7 +290,8 @@ averaged geometrically across departments.
 **Analysis plan fixed beforehand (self-declared).** The model (LightGBM without El Niño indices), the failure criterion and a SHA-256
 fingerprint of the code were committed before forecasting any week of 2023-2025: commit `{pr['commit'][:7]}`,
 {pr['fecha']}, fingerprint `{pr['huella'][:12]}…`. The date is self-declared: a git history shows the order of
-the commits but cannot prove when they were made. The failure criterion (relative WIS above 1.10 or 80 %
+the commits but cannot prove when they were made, and the national weekly totals of 2025 had been seen
+during the data audit. The failure criterion (relative WIS above 1.10 or 80 %
 coverage below 60 %) was permissive; passing it does not validate the model.
 
 **Privacy.** Only aggregated counts by department and week. Detail cells (cases with warning signs, severe
@@ -336,7 +339,7 @@ def main() -> None:
 
     st.markdown('<div class="nota" style="margin-top:2rem">Data: CDC Peru, Ministry of Health, Vigilancia '
                 'Epidemiológica de dengue (Plataforma Nacional de Datos Abiertos), ODC-BY; transformed. '
-                'Academic project, not an official source.</div>', unsafe_allow_html=True)
+                'Independent academic project, not affiliated with MINSA or CDC Peru and not an official source.</div>', unsafe_allow_html=True)
 
 
 main()
