@@ -56,7 +56,8 @@ def vistas():
 
 def test_abre_en_la_evaluacion_con_el_descargo(vistas):
     t = texto(vistas["evaluacion"])
-    assert "did not clearly beat persistence" in t
+    assert "not clearly distinguishable from persistence" in t
+    assert "does not replace official surveillance" in t
     assert "not for outbreak, alert or resource-allocation decisions" in t
     assert "no sirve para decisiones de brote" in t
     fi = RESUMEN["periodos"]["final"]
@@ -80,7 +81,8 @@ def test_serie_avisa_calibracion_baja_y_departamentos_sin_datos(vistas):
 def test_metodo_declara_prerregistro_y_privacidad(vistas):
     t = texto(vistas["metodo"])
     assert RESUMEN["prerregistro"]["commit"][:7] in t
-    assert "self-declared" in t and "project's own, not an official rule" in t
+    assert "self-declared" in t and "vary across regional health offices" in t
+    assert "project's own, not an official rule" in t
     assert RESUMEN["tabla_sha256"][:12] in t
 
 

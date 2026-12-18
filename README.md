@@ -2,13 +2,21 @@
 
 > **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** No es un producto oficial del Ministerio de Salud.
 
-**Estado: v0.9.0 (panel).** Falta la publicación.
+**Estado: v0.9.1.** Falta la publicación.
 
-**In English.** Can a machine-learning model forecast reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week? A retrospective validation (every week of 2015-2025 re-simulated with the data available at the time, model and failure criterion committed before looking at 2023-2025) says: **not clearly**. In the pre-registered 2025 test the model's relative WIS was 0.93 on the log scale but 1.13 (worse) in number of cases. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish.
+**In English.**
+- **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
+- **What I found:** the model was **not clearly distinguishable from persistence**. In 2025 its relative error was 0.93 on the log scale but 1.13 (worse) in number of cases; the permutation test gave p = 0.25. Its 80 % intervals were well calibrated overall, but not in two departments.
+- **What I learned:** a simple baseline is hard to beat at 1-4 weeks; a careful evaluation (reporting delay, interval checks, a plan fixed in advance) matters more than the model; the same code gives slightly different numbers on Windows and Linux.
+- The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish.
 
-¿Puede un modelo de aprendizaje automático pronosticar mejor que una regla simple los casos de dengue que se notificarán en las próximas 1 a 4 semanas en 18 departamentos del Perú? Este proyecto responde con una validación retrospectiva: cada semana de 2015 a 2025 se simula usando solo los datos que habrían estado disponibles en ese momento. El modelo, el criterio de fallo y una huella del código se fijaron en un commit **antes** de mirar 2023-2025 ([docs/PRERREGISTRO.md](docs/PRERREGISTRO.md)).
+![Panel: evaluation view](reports/figures/panel_evaluacion.png)
+
+¿Puede un modelo de aprendizaje automático pronosticar mejor que una regla simple los casos de dengue que se notificarán en las próximas 1 a 4 semanas en 18 departamentos del Perú? Este proyecto responde con una validación retrospectiva: cada semana de 2015 a 2025 se simula usando solo los datos que habrían estado disponibles en ese momento. El modelo, el criterio de fallo y una huella del código se fijaron en un commit **antes** de mirar 2023-2025 ([docs/PRERREGISTRO.md](docs/PRERREGISTRO.md)). Ese registro es autodeclarado: se hizo el mismo día que las pruebas, en un repositorio local, y los totales nacionales de 2025 ya se habían visto en la auditoría; el historial de git muestra el orden de los pasos, pero no prueba cuándo se dieron.
 
 **Resultado prerregistrado (2025):** WIS relativo a la persistencia 0,93 (IC bootstrap nominal 95 %, cobertura empírica ≈84 %: 0,84-0,98; permutación p = 0,25); en número de casos, 1,13 (peor). 2015-2022: sin diferencia detectable (0,98). 2023-2024, un solo brote: 0,86, sugestivo y exploratorio. **Conclusión: el modelo no supera claramente a la persistencia.**
+
+El IC excluye el 1 y la permutación no, porque son métodos distintos: el IC bootstrap resultó demasiado estrecho (en simulación cubre ≈84 %, no 95 %), mientras que la prueba de permutación es exacta si los dos métodos son igual de buenos; por eso la conclusión se apoya en la permutación. La escala logarítmica (la métrica principal, fijada en la v0.2.0 antes del modelo) mide errores relativos y da el mismo peso a cada departamento; en número de casos pesan más las semanas y los departamentos con muchos casos.
 
 ![El modelo frente a la persistencia en las tres evaluaciones](reports/figures/12_tres_evaluaciones.png)
 

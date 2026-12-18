@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.9.1 (diciembre de 2026): antes de publicar
+
+- Titular: "no se distinguió claramente de la persistencia", con una línea que explica por qué 0,93 en escala log y 1,13 en número de casos no se contradicen.
+- Se explica junto a la cifra principal por qué el IC de 2025 excluye el 1 y la permutación da p = 0,25: el IC bootstrap es demasiado estrecho y la conclusión se apoya en la permutación.
+- Panel: la tarjeta de cobertura nombra su intervalo; Ica y Ayacucho se marcan con texto neutro ("low model calibration") sin símbolo; el descargo dice que no sustituye la vigilancia oficial; el método aclara que la definición de caso y la vigilancia varían por DIRESA; la prueba final se rotula "plan fixed beforehand"; ajustes para móvil (375 px).
+- README: inicio en inglés con qué se hizo, qué se encontró y qué se aprendió, captura del panel y autoría con un asistente de IA; el registro previo se declara autodeclarado y del mismo día.
+- Auditoría: sin vulnerabilidades conocidas en las dependencias (pip-audit) y sin secretos, correos personales, rutas locales ni datos crudos en el historial.
+
 ## 0.9.0 (diciembre de 2026): panel
 
 - Panel en Streamlit (`app/app.py`, en inglés, titular y descargo también en español) con tres vistas: evaluación (pantalla de inicio), pronósticos por departamento y método. Solo lee `data/panel`; no carga el modelo.

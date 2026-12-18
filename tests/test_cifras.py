@@ -46,4 +46,7 @@ def test_readme_tiene_las_advertencias():
     readme = (RAIZ / "README.md").read_text(encoding="utf-8")
     faltan = [t for t in TEXTOS_OBLIGATORIOS if t not in readme]
     assert not faltan, faltan
-    assert readme.index("0,93 (IC bootstrap") < readme.index("1,13 (peor)") < readme.index("![")
+    assert readme.index("0,93 (IC bootstrap") < readme.index("1,13 (peor)")
+    # Ninguna figura antes del resultado honesto: el resumen en inglés lo da antes de su captura.
+    assert readme.index("0.93 on the log scale but 1.13 (worse)") < readme.index("![")
+    assert readme.index("not clearly distinguishable from persistence") < readme.index("![")

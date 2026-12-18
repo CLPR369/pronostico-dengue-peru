@@ -19,14 +19,14 @@ import streamlit as st
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "src"))
 from dengue import esquema  # noqa: E402  (solo pandas)
-from dengue.paleta import AMBAR, CIAN, FONDO, MAGENTA, PANEL_BG, REJILLA, TENUE, TEXTO, VIOLETA  # noqa: E402
+from dengue.paleta import AMBAR, CIAN, FONDO, PANEL_BG, REJILLA, TENUE, TEXTO, VIOLETA  # noqa: E402
 
 PANEL = RAIZ / "data/panel"
 REPO = "https://github.com/CLPR369/pronostico-dengue-peru"
 
 VISTAS = {"evaluacion": "Evaluation", "serie": "Forecasts by department", "metodo": "Method"}
 PERIODOS = {"desarrollo": "Development 2015-2022", "estres": "Stress test 2023-2024 (exploratory p)",
-            "final": "Final test 2025 (pre-registered)"}
+            "final": "Final test 2025 (plan fixed beforehand)"}
 NOMBRE = {"AMAZONAS": "Amazonas", "ANCASH": "Áncash", "AYACUCHO": "Ayacucho", "CAJAMARCA": "Cajamarca",
           "CUSCO": "Cusco", "HUANUCO": "Huánuco", "ICA": "Ica", "JUNIN": "Junín", "LA LIBERTAD": "La Libertad",
           "LAMBAYEQUE": "Lambayeque", "LIMA": "Lima", "LORETO": "Loreto", "MADRE DE DIOS": "Madre de Dios",
@@ -37,14 +37,16 @@ SEMANAS_PROVISIONALES = 8
 
 DESCARGO_EN = ("Reported dengue cases (not incidence), by week of symptom onset; fewer reports can mean less "
                "surveillance. Academic project with retrospective forecasts only: not for outbreak, alert or "
-               "resource-allocation decisions.")
+               "resource-allocation decisions, and does not replace official surveillance by CDC Peru.")
 DESCARGO_ES = ("Casos de dengue notificados (no incidencia), por semana de inicio de síntomas. Proyecto "
                "académico con pronósticos retrospectivos: no sirve para decisiones de brote, alerta ni "
-               "asignación de recursos.")
-TITULAR_EN = ("The model did not clearly beat persistence (repeating the last observed week). In 2025 it was "
-              "somewhat better on the log scale and worse in number of cases.")
-TITULAR_ES = ("El modelo no superó claramente a la persistencia (repetir la última semana observada). En 2025 "
-              "fue algo mejor en escala logarítmica y peor en número de casos.")
+               "asignación de recursos, y no sustituye la vigilancia oficial del CDC-MINSA.")
+TITULAR_EN = ("The model was not clearly distinguishable from persistence (repeating the last observed week). "
+              "In 2025 it had somewhat less relative error, but more error in number of cases.")
+TITULAR_ES = ("El modelo no se distinguió claramente de la persistencia (repetir la última semana observada). "
+              "En 2025 tuvo algo menos de error relativo, pero más error en número de casos.")
+EXPLICACION = ("Why both? The log scale measures relative errors and weighs every department equally; in number "
+               "of cases, weeks and departments with many cases weigh more.")
 NOTA_GRAFICO = "Retrospective · not for outbreak decisions"
 
 
@@ -69,6 +71,7 @@ section[data-testid="stSidebar"] {{ background: linear-gradient(180deg, #1B1540 
 div[data-testid="stPlotlyChart"] {{ background: linear-gradient(145deg, #1E1747 0%, #15103A 100%);
     border-radius: 18px; padding: 10px 6px 4px 6px; border: 1px solid rgba(139,92,246,0.18); }}
 .modebar-container {{ display: none; }}
+@media (max-width: 640px) {{ h1 {{ font-size: 1.7rem !important; }} }}
 </style>"""
 
 
@@ -116,19 +119,19 @@ def cargar() -> tuple[pd.DataFrame, dict]:
 
 # --------------------------------------------------------------------------------------------- vistas
 def vista_evaluacion(r: dict) -> None:
-    st.markdown(f'<div class="titular">{TITULAR_EN}</div><div class="titular-es">{TITULAR_ES}</div>',
-                unsafe_allow_html=True)
+    st.markdown(f'<div class="titular">{TITULAR_EN}</div><div class="titular-es">{TITULAR_ES}</div>'
+                f'<div class="nota" style="margin:-0.6rem 0 1rem 0">{EXPLICACION}</div>', unsafe_allow_html=True)
     p = r["periodos"]
     cobertura_ic = r["cobertura_real_ic_bootstrap"]
     fi = p["final"]
     c1, c2, c3, c4 = st.columns(4)
     tarjeta(c1, "2025 · LOG SCALE", num(fi["wis_relativo"][0]),
             f"Relative WIS vs persistence (below 1 = less error). CI {num(fi['wis_relativo'][1])}-"
-            f"{num(fi['wis_relativo'][2])}; permutation p = {num(fi['permutacion_p'])}", CIAN)
+            f"{num(fi['wis_relativo'][2])} (too narrow*); permutation p = {num(fi['permutacion_p'])}", CIAN)
     tarjeta(c2, "2025 · NUMBER OF CASES", num(fi["wis_relativo_casos"]),
             "Relative WIS in cases (above 1 = more error than persistence)", AMBAR)
-    tarjeta(c3, "2025 · 80 % INTERVAL COVERAGE", f"{fi['cobertura80_modelo']:.0%}",
-            f"Persistence: {fi['cobertura80_persistencia']:.0%}. Target: 80 %", CIAN)
+    tarjeta(c3, "2025 · WEEKS INSIDE THE 80 % FORECAST INTERVAL", f"{fi['cobertura80_modelo']:.0%}",
+            f"Target: 80 %. Persistence: {fi['cobertura80_persistencia']:.0%}", CIAN)
     tarjeta(c4, "2025 · DEPARTMENTS WITH MORE ERROR", f"{fi['departamentos_peores_log']} / 18",
             f"than persistence on the log scale; {fi['departamentos_peores_casos']} / 18 in number of cases",
             AMBAR)
@@ -144,10 +147,12 @@ def vista_evaluacion(r: dict) -> None:
                       "Relative WIS, cases": num(x["wis_relativo_casos"]),
                       "80 % coverage": f"{x['cobertura80_modelo']:.0%}"})
     st.dataframe(pd.DataFrame(filas), hide_index=True, width="stretch")
-    st.markdown(f'<div class="nota">* Nominal 95 % block-bootstrap interval; in simulation it covered the true '
-                f'value only ≈{cobertura_ic:.0%} of the time. The 2023-2024 p value was computed after the '
-                f'test. Exploratory comparisons are not corrected for multiplicity.</div>',
-                unsafe_allow_html=True)
+    st.markdown(f'<div class="nota">* Nominal 95 % block-bootstrap interval of the error ratio; in simulation it '
+                f'covered the true value only ≈{cobertura_ic:.0%} of the time, so it is too narrow. That is why '
+                f'the 2025 interval excludes 1 while the permutation test (exact when both methods are equally '
+                f'good) gives p = {num(fi["permutacion_p"])}: the conclusion rests on the permutation test. The '
+                f'2023-2024 p value was computed after the test. Exploratory comparisons are not corrected for '
+                f'multiplicity.</div>', unsafe_allow_html=True)
 
     fig = go.Figure()
     etiquetas = list(PERIODOS.values())
@@ -193,19 +198,19 @@ def vista_evaluacion(r: dict) -> None:
     deps = sorted(cob, key=orden, reverse=True)
     bajas = set(r["calibracion_baja"])
     fig = go.Figure(go.Scatter(
-        x=[cob[d] for d in deps], y=[NOMBRE[d] for d in deps], mode="markers",
-        marker=dict(size=10, color=[MAGENTA if d in bajas else CIAN for d in deps],
-                    symbol=["x" if d in bajas else "circle" for d in deps]),
+        x=[cob[d] for d in deps], y=[NOMBRE[d] for d in deps], mode="markers+text",
+        marker=dict(size=10, color=CIAN), textposition="middle right", textfont=dict(size=11, color=TENUE),
+        text=["  low model calibration" if d in bajas else "" for d in deps],
         hovertemplate="%{y}: %{x:.0%}<extra></extra>", name="Model"))
     fig.add_vline(x=0.8, line=dict(color=TENUE, dash="dash"))
     fig.update_xaxes(tickformat=".0%", range=[0.4, 1], title="Share of weeks inside the 80 % interval")
-    c2.plotly_chart(estilo(fig, "Coverage by department (alphabetical; ✕ = low calibration)", alto=520),
+    c2.plotly_chart(estilo(fig, "Coverage by department (alphabetical)", alto=520),
                     width="stretch")
     st.markdown(
-        f'<div class="nota">Low calibration (coverage below {r["umbral_calibracion_baja"]:.0%} in 2015-2022): '
-        f'{", ".join(NOMBRE[d] for d in r["calibracion_baja"])}. Their intervals are unreliable. '
-        'Errors and coverage by department describe the model and the reporting of cases, not the work of '
-        'regional health offices.</div>', unsafe_allow_html=True)
+        f'<div class="nota">Low model calibration (coverage below {r["umbral_calibracion_baja"]:.0%} in '
+        f'2015-2022): {", ".join(NOMBRE[d] for d in r["calibracion_baja"])}. The model\'s intervals there are '
+        'unreliable; the cause was not studied. Errors and coverage by department describe the model and the '
+        'reported data, not the work of regional health offices.</div>', unsafe_allow_html=True)
 
 
 def vista_serie(t: pd.DataFrame, r: dict) -> None:
@@ -247,10 +252,11 @@ def vista_serie(t: pd.DataFrame, r: dict) -> None:
         inicio = x.iloc[-SEMANAS_PROVISIONALES]
         fig.add_vrect(x0=inicio, x1=x.iloc[-1] + pd.Timedelta(days=6), fillcolor=transparente(VIOLETA, 0.18),
                       line_width=0)
-        fig.add_annotation(x=inicio, y=0.98, yref="paper", xanchor="left", showarrow=False,
-                           text="last 8 weeks: may be under-reported<br>(late notifications)",
+        fig.add_annotation(x=inicio, y=0.98, yref="paper", xanchor="right", align="right", showarrow=False,
+                           text="last 8 weeks (shaded):<br>may be under-reported ",
                            font=dict(size=11, color=TENUE))
     fig.update_yaxes(title="Cases per week", rangemode="tozero")
+    fig.update_xaxes(range=[x.iloc[0] - pd.Timedelta(days=4), x.iloc[-1] + pd.Timedelta(days=7)])
     titulo = f"{NOMBRE[dep]} · forecast issued {h} week{'s' if h > 1 else ''} before each week"
     st.plotly_chart(estilo(fig, titulo, alto=460), width="stretch")
     st.markdown(
@@ -270,7 +276,8 @@ def vista_metodo(t: pd.DataFrame, r: dict) -> None:
     st.markdown(f"""
 **What is forecast.** Dengue cases reported to the national surveillance system (CDC Peru, Ministry of
 Health) by week of symptom onset, 1 to 4 weeks ahead, in the 18 departments with enough cases. Reported cases
-are not incidence: fewer reports can mean less surveillance.
+are not incidence: fewer reports can mean less surveillance, and case definitions (confirmed, probable) and
+surveillance practices vary across regional health offices (DIRESA) and over time.
 
 **How it was validated.** Rolling origin: every week of 2015-2025 is forecast again using only the data that
 would have been available then, with the model retrained once a year. The reporting delay is an assumption
@@ -278,7 +285,7 @@ would have been available then, with the model retrained once a year. The report
 The error measure is the weighted interval score (WIS, 23 quantiles, log scale) relative to persistence,
 averaged geometrically across departments.
 
-**Pre-registration.** The model (LightGBM without El Niño indices), the failure criterion and a SHA-256
+**Analysis plan fixed beforehand (self-declared).** The model (LightGBM without El Niño indices), the failure criterion and a SHA-256
 fingerprint of the code were committed before forecasting any week of 2023-2025: commit `{pr['commit'][:7]}`,
 {pr['fecha']}, fingerprint `{pr['huella'][:12]}…`. The date is self-declared: a git history shows the order of
 the commits but cannot prove when they were made. The failure criterion (relative WIS above 1.10 or 80 %
