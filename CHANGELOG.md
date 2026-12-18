@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.10.0 (diciembre de 2026): evaluación prospectiva
+
+- Serie 2026 por departamento y semana, transcrita de cinco salas situacionales semanales del CDC-MINSA (SE 21, 38, 42, 46 y 48) y validada con los totales de cada tabla (`scripts/serie_2026.py`, `data/sala_situacional/`).
+- Retraso real medido entre informes sucesivos (`reports/retraso_real.json`, figura 13): las semanas recientes aparecen infladas y luego bajan; la última llega incompleta.
+- Protocolo de la evaluación prospectiva con criterio de éxito, fracaso y no concluyente fijado antes del dato (`docs/PROSPECTIVO.md`).
+- Pronóstico piloto con origen en la semana 50 de 2026 (`forecasts/`), generado con el modelo registrado sin cambios (`scripts/pronostico_prospectivo.py`) y script de evaluación (`scripts/evaluar_prospectivo.py`).
+- El modelo, su código y su huella no cambian.
+
 ## 0.9.4 (diciembre de 2026): últimos ajustes antes de publicar
 
 - El historial se consolidó antes de publicar para proteger celdas pequeñas (detalle en `docs/PRERREGISTRO.md`); el repositorio público nunca contuvo los valores retirados.

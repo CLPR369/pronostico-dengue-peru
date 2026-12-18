@@ -31,12 +31,14 @@ def test_pruebas_unicas_ligadas_al_prerregistro():
 
 TEXTOS_OBLIGATORIOS = [
     "Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación "
-    "puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni "
-    "asignación de recursos.",
+    "puede reflejar menos vigilancia. Proyecto académico personal: no sirve para decisiones de brote, "
+    "alerta ni asignación de recursos.",
     "en número de casos, 1,13 (peor)",
     "Conclusión: el modelo no supera claramente a la persistencia.",
     "El criterio de fallo (>1,10) era permisivo: pasarlo no equivale a validar el modelo.",
-    "El retraso de notificación es un supuesto, no un dato observado.",
+    "El retraso de notificación de la validación es un supuesto, no un dato observado",
+    "es no concluyente por diseño",
+    "no es una fuente oficial y no tiene relación con mi empleador",
     "Los demás contrastes son exploratorios y no tienen corrección por multiplicidad.",
     "Ica (58 %) y Ayacucho (64 %): calibración baja; intervalos poco fiables.",
 ]

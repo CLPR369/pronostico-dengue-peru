@@ -4,7 +4,8 @@ En español por defecto, con opción en inglés (?lang=en).
 
     streamlit run app/app.py
 
-Reads only data/panel/pronosticos.parquet and data/panel/resumen.json (written by scripts/tabla_panel.py).
+Reads only data/panel/pronosticos.parquet and data/panel/resumen.json (written by scripts/tabla_panel.py)
+and data/panel/prospectivo.json (written by scripts/evaluar_prospectivo.py).
 It does not import LightGBM or recompute any result: every figure comes from those two files.
 """
 from __future__ import annotations
@@ -35,8 +36,9 @@ def t(es: str, en: str) -> str:
 
 
 def vistas() -> dict:
-    return {"evaluacion": t("Evaluación", "Evaluation"), "serie": t("Pronósticos por departamento",
-            "Forecasts by department"), "metodo": t("Método", "Method")}
+    return {"evaluacion": t("Evaluación", "Evaluation"),
+            "prospectivo": t("En curso: 2026-2027", "Ongoing: 2026-2027"),
+            "serie": t("Pronósticos por departamento", "Forecasts by department"), "metodo": t("Método", "Method")}
 
 
 def periodos() -> dict:
@@ -54,11 +56,11 @@ NOMBRE = {"AMAZONAS": "Amazonas", "ANCASH": "Áncash", "AYACUCHO": "Ayacucho", "
 SEMANAS_PROVISIONALES = 8
 
 DESCARGO_EN = ("Reported dengue cases (not incidence), by week of symptom onset; fewer reports can mean less "
-               "surveillance. Academic project with retrospective forecasts only: not for outbreak, alert or "
-               "resource-allocation decisions, and does not replace official surveillance by CDC Peru.")
+               "surveillance. Personal academic project that tests a forecasting method: not for outbreak, alert "
+               "or resource-allocation decisions, and does not replace official surveillance by CDC Peru.")
 DESCARGO_ES = ("Casos de dengue notificados (no incidencia), por semana de inicio de síntomas. Proyecto "
-               "académico con pronósticos retrospectivos: no sirve para decisiones de brote, alerta ni "
-               "asignación de recursos, y no sustituye la vigilancia oficial del CDC-MINSA.")
+               "académico personal que evalúa un método de pronóstico: no sirve para decisiones de brote, alerta "
+               "ni asignación de recursos, y no sustituye la vigilancia oficial del CDC-MINSA.")
 TITULAR_EN = ("The model was not clearly distinguishable from persistence (repeating the last observed week). "
               "In 2025 it had somewhat less relative error, but more error in number of cases.")
 TITULAR_ES = ("El modelo no se distinguió claramente de la persistencia (repetir la última semana observada). "
@@ -108,9 +110,9 @@ def num(x: float, d: int = 2) -> str:
     return f"{x:.{d}f}"
 
 
-def estilo(fig: go.Figure, titulo: str, alto: int = 380) -> go.Figure:
+def estilo(fig: go.Figure, titulo: str, alto: int = 380, nota: str | None = None) -> go.Figure:
     # El aviso va dentro de cada gráfico, debajo del título, para que una captura suelta no lo pierda.
-    nota = t("Retrospectivo · no sirve para decisiones de brote", "Retrospective · not for outbreak decisions")
+    nota = nota or t("Retrospectivo · no sirve para decisiones de brote", "Retrospective · not for outbreak decisions")
     texto = f'{titulo}<br><span style="font-size:11px;color:{AMBAR}">{nota}</span>'
     fig.update_layout(
         title=dict(text=texto, font=dict(size=15, color=TEXTO), x=0.02),
@@ -126,6 +128,11 @@ def tarjeta(col, etiqueta_sup: str, valor: str, etiqueta: str, color: str) -> No
     col.markdown(f'<div class="tarjeta"><div class="num">{etiqueta_sup}</div>'
                  f'<div class="valor" style="color:{color}">{valor}</div>'
                  f'<div class="etiqueta">{etiqueta}</div></div>', unsafe_allow_html=True)
+
+
+@st.cache_resource
+def cargar_prospectivo() -> dict:
+    return json.loads((PANEL / "prospectivo.json").read_text(encoding="utf-8"))
 
 
 @st.cache_resource
@@ -259,6 +266,74 @@ def vista_evaluacion(r: dict) -> None:
         f"Low model calibration (coverage below {umbral} in 2015-2022): {lista}. The model's intervals there are "
         "unreliable; the cause was not studied. Errors and coverage by department describe the model and the "
         "reported data, not the work of regional health offices, and do not rank departments against each other.") + '</div>', unsafe_allow_html=True)
+
+
+def vista_prospectivo(p: dict) -> None:
+    st.markdown('<div class="titular">' + t(
+        "El mismo modelo, sin cambios, ahora pronostica semanas que nadie conoce todavía.",
+        "The same model, unchanged, now forecasts weeks nobody knows yet.") + '</div><div class="titular-es">' + t(
+        "Cada pronóstico se publica con fecha antes de que exista el dato que lo evalúa. Es un registro para "
+        "evaluar el método, no un aviso: aquí no se muestran cifras por departamento como situación actual.",
+        "Each forecast is published with a date before the data that will judge it exist. It is a record for "
+        "testing the method, not a warning: no department figures are shown here as the current situation.")
+        + '</div>', unsafe_allow_html=True)
+    fc = p["pronosticos"]
+    evaluados = sum(f["evaluados"] for f in fc)
+    total = sum(len(f["objetivos"]) for f in fc)
+    c1, c2, c3 = st.columns(3)
+    tarjeta(c1, t("PRONÓSTICOS REGISTRADOS", "REGISTERED FORECASTS"), str(len(fc)),
+            t("piloto con origen en la semana 50 de 2026", "pilot from week 50 of 2026"), CIAN)
+    tarjeta(c2, t("SEMANAS YA EVALUADAS", "WEEKS EVALUATED"), f"{evaluados} / {total}",
+            t("se evalúan con el informe de 8 semanas después", "judged with the report 8 weeks later"), AMBAR)
+    tarjeta(c3, t("PRUEBA FORMAL", "FORMAL TEST"), t("2027, sem. 1-13", "2027, wk 1-13"),
+            t("éxito, fracaso o no concluyente, fijado antes", "success, failure or inconclusive, set beforehand"),
+            MAGENTA)
+    st.write("")
+    fig = go.Figure()
+    colores = [VIOLETA, CIAN, AMBAR, MAGENTA]
+    informes = [k for k in p["informes_nacionales"] if int(k[-2:]) >= 38]
+    for color, k in zip(colores, informes, strict=False):
+        x = p["informes_nacionales"][k]
+        sem = [s for s in x["semanas"] if s >= 24]
+        cas = [c for s, c in zip(x["semanas"], x["casos"], strict=True) if s >= 24]
+        fig.add_trace(go.Scatter(x=sem, y=cas, mode="lines+markers", name=t("Informe de la SE ", "Report of week ")
+                                 + k[-2:], line=dict(color=color, width=2.4), marker=dict(size=5)))
+    fig.update_xaxes(title=t("Semana de inicio de síntomas, 2026", "Week of symptom onset, 2026"))
+    fig.update_yaxes(title=t("Casos notificados, Perú", "Reported cases, Peru"))
+    st.plotly_chart(estilo(fig, t("La misma semana cambia de un informe al siguiente",
+                                  "The same week changes from one report to the next"), 420,
+                           nota=t("Datos reales de los informes semanales del CDC · no es una alerta",
+                                  "Real data from CDC weekly reports · not an alert")), use_container_width=True)
+    r = p["retraso_por_antiguedad"]
+    infl = max(r.get(str(k), 1) for k in (1, 2, 3))
+    st.markdown('<div class="nota">' + t(
+        f"Una semana aparece primero hasta {infl - 1:.0%} más alta de lo que quedará y luego baja, a medida que "
+        f"se descartan casos aún no confirmados; a las 8 semanas la diferencia es de ~{r.get('8', 1) - 1:.0%}. La última "
+        f"semana de cada informe llega incompleta (~{p['ultima_semana']:.0%}). La validación retrospectiva solo "
+        "simulaba lo segundo. Son pocas comparaciones y a nivel nacional.",
+        f"A week first appears up to {infl - 1:.0%} higher than it will end up, then falls as unconfirmed cases are "
+        f"discarded; after 8 weeks the gap is ~{r.get('8', 1) - 1:.0%}. The last week of each report arrives "
+        f"incomplete (~{p['ultima_semana']:.0%}). The retrospective validation only simulated the latter. Few "
+        "comparisons, national level only.") + '</div>', unsafe_allow_html=True)
+    st.subheader(t("Cómo se juzga", "How it is judged"))
+    st.markdown(t(
+        "- **Comparación:** el modelo frente a la persistencia (repetir la última semana publicada).\n"
+        "- **Éxito:** error a 1 semana menor que 0,90 veces el de la persistencia, con el intervalo de confianza "
+        "bajo 1. **Fracaso:** 1 o más. **Lo demás:** no concluyente, un resultado esperable con 13 semanas.\n"
+        "- **El piloto** (un solo origen) es no concluyente por diseño; su resultado se publica igual.\n"
+        f"- Protocolo completo y pronósticos registrados: [docs/PROSPECTIVO.md]({REPO}/blob/main/docs/PROSPECTIVO.md)"
+        f" y [Releases]({REPO}/releases).",
+        "- **Comparison:** the model against persistence (repeating the last published week).\n"
+        "- **Success:** 1-week error below 0.90 times that of persistence, with the confidence interval below 1. "
+        "**Failure:** 1 or more. **Anything else:** inconclusive, an expected outcome with 13 weeks.\n"
+        "- **The pilot** (a single origin) is inconclusive by design; its result will be published anyway.\n"
+        f"- Full protocol and registered forecasts: [docs/PROSPECTIVO.md]({REPO}/blob/main/docs/PROSPECTIVO.md)"
+        f" and [Releases]({REPO}/releases)."))
+    st.markdown('<div class="nota">' + t(
+        "Situación oficial del dengue: sala situacional del CDC-MINSA (dge.gob.pe). Datos de 2026 transcritos de "
+        "sus informes semanales; la transcripción puede tener errores.",
+        "Official dengue situation: CDC-MINSA situation room (dge.gob.pe). 2026 data transcribed from its weekly "
+        "reports; transcription may contain errors.") + '</div>', unsafe_allow_html=True)
 
 
 def vista_serie(tb: pd.DataFrame, r: dict) -> None:
@@ -437,8 +512,10 @@ def main() -> None:
 
     st.title(t("Pronósticos semanales de dengue por departamento · Perú",
                "Weekly dengue forecasts by department · Peru"))
-    st.markdown('<div class="subtitulo">' + t("Validación retrospectiva frente a líneas base simples, 2015-2025",
-                                              "Retrospective validation against simple baselines, 2015-2025")
+    st.markdown('<div class="subtitulo">' + t("Validación retrospectiva 2015-2025 y evaluación prospectiva en "
+                                              "curso, frente a líneas base simples",
+                                              "Retrospective validation 2015-2025 and ongoing prospective test, "
+                                              "against simple baselines")
                 + f' · Christian Polo Rosas · <a href="{REPO}">{t("código y método", "code and method")}</a></div>',
                 unsafe_allow_html=True)
     primero, segundo = (DESCARGO_EN, DESCARGO_ES) if IDIOMA["en"] else (DESCARGO_ES, DESCARGO_EN)
@@ -451,6 +528,8 @@ def main() -> None:
                      label_visibility="collapsed")
     if vista == "evaluacion":
         vista_evaluacion(resumen)
+    elif vista == "prospectivo":
+        vista_prospectivo(cargar_prospectivo())
     elif vista == "serie":
         vista_serie(tabla, resumen)
     else:
@@ -458,10 +537,10 @@ def main() -> None:
 
     st.markdown('<div class="nota" style="margin-top:2rem">' + t(
         "Datos: CDC Perú, Ministerio de Salud, Vigilancia Epidemiológica de dengue (Plataforma Nacional de Datos "
-        "Abiertos), ODC-BY; transformados. Proyecto académico independiente, no afiliado al MINSA ni al CDC Perú; "
+        "Abiertos), ODC-BY; transformados. 2026: salas situacionales semanales del CDC-MINSA. Proyecto académico independiente, no afiliado al MINSA ni al CDC Perú; "
         "no es una fuente oficial.",
         "Data: CDC Peru, Ministry of Health, Vigilancia Epidemiológica de dengue (Plataforma Nacional de Datos "
-        "Abiertos), ODC-BY; transformed. Independent academic project, not affiliated with MINSA or CDC Peru and "
+        "Abiertos), ODC-BY; transformed. 2026: CDC-MINSA weekly situation reports. Independent academic project, not affiliated with MINSA or CDC Peru and "
         "not an official source.") + '</div>', unsafe_allow_html=True)
 
 

@@ -1,12 +1,13 @@
 # Pronóstico semanal de dengue por departamento en el Perú
 
-> **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú y no es una fuente oficial.
+> **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico personal: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú, no es una fuente oficial y no tiene relación con mi empleador. La situación oficial del dengue está en la [sala situacional del CDC](https://www.dge.gob.pe/sala-situacional-dengue/).
 
-**Estado: v0.9.4.** Falta la publicación.
+**Estado: v0.10.0.** Validación retrospectiva terminada; [evaluación prospectiva en curso](#evaluación-prospectiva-en-curso-2026-2027): el primer pronóstico registrado es del 18 de diciembre de 2026.
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
 - **What I found:** the model was **not clearly distinguishable from persistence**. In 2025 its relative error was 0.93 on the log scale but 1.13 (worse) in number of cases; the permutation test gave p = 0.25. Its 80 % intervals were well calibrated overall, but not in two departments.
+- **What comes next (in progress):** a prospective test. Each week the frozen model forecasts weeks that nobody has seen yet, from the Ministry's weekly report, and the forecast is published as a dated GitHub Release before the data exist. Success, failure and inconclusive were defined in advance ([protocol, in Spanish](docs/PROSPECTIVO.md)). Comparing five official weekly reports also showed the real reporting pattern: a week first appears about 27 % higher than it will be, then falls as probable cases are discarded.
 - **What I learned:** a simple baseline is hard to beat at 1-4 weeks; a careful evaluation (reporting delay, interval checks, a plan fixed in advance) matters more than the model; the same code gives slightly different numbers on Windows and Linux.
 - The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in Spanish with an English option (`?lang=en`); the rest of this README is in Spanish ([leer en español](#resultado)).
 
@@ -19,6 +20,18 @@
 El IC excluye el 1 y la permutación no, porque son métodos distintos: el IC bootstrap resultó demasiado estrecho (en simulación cubre ≈84 %, no 95 %), mientras que la prueba de permutación es exacta si los dos métodos son igual de buenos; por eso la conclusión se apoya en la permutación. La escala logarítmica (la métrica principal, fijada en la v0.2.0 antes del modelo) mide errores relativos y da el mismo peso a cada departamento; en número de casos pesan más las semanas y los departamentos con muchos casos.
 
 ![El modelo frente a la persistencia en las tres evaluaciones](reports/figures/12_tres_evaluaciones.png)
+
+## Evaluación prospectiva en curso (2026-2027)
+
+Un pronóstico que solo se evalúa sobre el pasado no prueba que sirva. Por eso el mismo modelo, sin cambios, ahora pronostica semanas que todavía no ocurrieron o que nadie conoce aún, con el dato tal como lo publica el CDC cada semana. Cada pronóstico se publica como un [Release](../../releases) fechado antes de que exista el dato que lo evalúa, y el criterio de éxito, fracaso y "no concluyente" se fijó antes de empezar ([docs/PROSPECTIVO.md](docs/PROSPECTIVO.md)).
+
+- **Datos de 2026:** el CSV abierto llega hasta 2025. Los datos de 2026 salen de la sala situacional semanal del CDC-MINSA, cuya tabla por departamento y semana se transcribe y se valida con sus propios totales ([data/sala_situacional](data/sala_situacional)). Es la misma serie: los totales por departamento de 2021-2025 del CDC coinciden exactamente con el CSV.
+- **Hallazgo: el retraso real no es el que se suponía.** Comparando cinco informes sucesivos, una semana aparece primero **alrededor de 27 % más alta** de lo que quedará (entre 1 y 3 semanas después), y luego baja a medida que se descartan casos probables; a las 8 semanas la diferencia es de ~4 %. La última semana de cada informe, en cambio, llega incompleta (~70 %). La validación retrospectiva solo simulaba lo segundo ([reports/retraso_real.json](reports/retraso_real.json); son pocas comparaciones y a nivel nacional).
+- **Piloto, origen 18 de diciembre de 2026 (semana 50):** pronóstico de las semanas 51 y 52 de 2026 y 1 y 2 de 2027 para 18 departamentos ([forecasts/2026-SE50.csv](forecasts/2026-SE50.csv)). Un solo origen no tiene potencia: **es no concluyente por diseño** y se publicará su resultado, sea cual sea.
+- **Prueba formal:** un pronóstico por semana, de la semana 1 a la 13 de 2027. Éxito si el error a 1 semana es menor que 0,90 veces el de la persistencia y el intervalo de confianza queda bajo 1; fracaso si llega a 1 o más; lo demás, no concluyente. "No concluyente" es un resultado esperable con 13 semanas.
+- Los pronósticos no se muestran en el panel como "situación actual": son un registro para evaluar el método, no un aviso.
+
+![La misma semana cambia de un informe al siguiente](reports/figures/13_retraso_real.png)
 
 ## Resultado
 
@@ -36,7 +49,7 @@ Un WIS relativo menor que 1 significa menos error que la persistencia. La métri
 - **2023-2024 es un solo brote.** El modelo tuvo 14 % menos error, pero la prueba de permutación no es significativa (p = 0,06) y se calculó después de ver el resultado, con los mismos pronósticos. Es un resultado sugestivo y exploratorio.
 - **En 2025 el signo depende de la escala.** En escala logarítmica, 0,93; en número de casos, 1,13 (peor). El modelo tuvo más error que la persistencia en 6 de 18 departamentos en escala logarítmica y en 9 de 18 en número de casos (estos conteos pueden variar en uno entre sistemas, porque hay departamentos con razones muy cercanas a 1). Si se suman los errores de todos los departamentos en vez de promediar por departamento, el resultado en casos es 0,96, porque pesan más los departamentos grandes. Sin las 8 últimas semanas, que pueden tener notificaciones tardías pendientes, la escala logarítmica da 0,94 (0,83-0,98).
 - **El criterio de fallo (>1,10) era permisivo: pasarlo no equivale a validar el modelo.** El modelo lo pasó en 2023-2024 y en 2025, junto con el de cobertura (no menor que 60 %).
-- **El retraso de notificación es un supuesto, no un dato observado. Los demás contrastes son exploratorios y no tienen corrección por multiplicidad.**
+- **El retraso de notificación de la validación es un supuesto, no un dato observado** (el patrón real, medido después en los informes semanales, se describe [arriba](#evaluación-prospectiva-en-curso-2026-2027)). Los demás contrastes son exploratorios y no tienen corrección por multiplicidad.**
 - La cobertura del 86 % en las pruebas, mayor que el 80 % nominal, indica intervalos algo anchos en esos años (la persistencia tuvo 82 % en 2023-2024).
 
 ### Por qué los intervalos de confianza se leen con cautela
@@ -48,7 +61,7 @@ Los intervalos se obtienen remuestreando bloques de 13 semanas. Una simulación 
 - Que el modelo sea mejor que la persistencia: ninguna prueba lo distingue con claridad y en número de casos fue peor en 2025.
 - Que sirva para alerta temprana o para asignar recursos: no se evaluó en uso real y la detección de semanas altas fue igual a la de la persistencia.
 - Que El Niño no influya en el dengue: solo se probó que no mejora el pronóstico a 1-4 semanas.
-- Que los resultados valgan con el retraso real: el retraso es simulado y se evaluó contra datos ya corregidos por el portal.
+- Que los resultados retrospectivos valgan con el retraso real: ahí el retraso es simulado y se evaluó contra datos ya corregidos por el portal. Para eso está la evaluación prospectiva.
 - Que el error de un departamento refleje el trabajo de su oficina regional de salud, ni que los departamentos puedan compararse entre sí por su error.
 
 ## Lo que mostró la evaluación
@@ -64,7 +77,7 @@ Los intervalos se obtienen remuestreando bloques de 13 semanas. Una simulación 
 
 ## Retraso de notificación: el supuesto principal
 
-Un pronóstico en tiempo real no ve las semanas más recientes completas. Aquí se simula: en cada semana el modelo no ve las 2 semanas más recientes y las 3 anteriores le llegan incompletas (60, 85 y 95 % de los casos en el escenario central). **Estos porcentajes son supuestos**, porque el archivo no trae fechas de notificación, y todas las cifras dependen de ellos.
+Un pronóstico en tiempo real no ve las semanas más recientes completas. Aquí se simula: en cada semana el modelo no ve las 2 semanas más recientes y las 3 anteriores le llegan incompletas (60, 85 y 95 % de los casos en el escenario central). **Estos porcentajes son supuestos**, porque el archivo no trae fechas de notificación, y todas las cifras dependen de ellos. Los informes semanales de 2026 mostraron después que la última semana llega al ~70 %, cerca del supuesto, pero que las semanas de 1 a 3 semanas de antigüedad aparecen infladas y luego bajan, algo que la simulación no contemplaba.
 
 - Ignorar el retraso haría ver el pronóstico mejor de lo que es: el error de la persistencia baja 22 % sin retraso y sube 13 % en el escenario pesimista.
 - La comparación con el modelo casi no cambia: su WIS relativo va de 0,95 a 0,97 entre los cuatro escenarios.
@@ -137,6 +150,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.9.2 | Revisión antes de publicar: historial sin valores deducibles, textos de lo que no se puede concluir | listo |
 | v0.9.3 | Panel en español con opción en inglés | listo |
 | v0.9.4 | Ajustes finales antes de publicar y auditoría semanal de dependencias | listo |
+| v0.10.0 | Evaluación prospectiva: serie 2026 desde los informes del CDC, retraso real medido, protocolo y pronóstico piloto | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir
@@ -147,6 +161,11 @@ Requiere [uv](https://docs.astral.sh/uv/) y Python 3.11 (uv lo instala). En Linu
 uv sync --extra dev
 uv run python scripts/reproducir.py --descargar   # descarga el CSV (~118 MB), verifica su SHA-256, audita, evalúa y prueba
 uv run python scripts/reproducir.py --sin-crudo   # sin descargar: evalúa desde la tabla incluida en el repo
+
+# evaluación prospectiva (el código de los scripts está en src/, de ahí PYTHONPATH)
+uv run python scripts/serie_2026.py                                       # serie 2026 desde las transcripciones
+PYTHONPATH=src uv run python scripts/pronostico_prospectivo.py --origen 2026-50   # no sobrescribe uno registrado
+PYTHONPATH=src uv run python scripts/evaluar_prospectivo.py               # evalúa lo que ya tenga dato
 ```
 
 En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la reproducción da cifras idénticas. En Linux, LightGBM y el redondeo en los bordes de los intervalos producen diferencias pequeñas, sin cambiar ninguna conclusión. La CI rehace todo en un clon limpio de Linux y falla si alguna diferencia supera estas tolerancias: 0,015 en el WIS relativo y las coberturas agregadas, 0,05 por departamento, 0,04 en los valores p, 1 en los conteos de departamentos y 0,15 en las razones por departamento en número de casos ([scripts/comparar_reportes.py](scripts/comparar_reportes.py)). Las pruebas de estrés y final no se vuelven a ejecutar: sus resultados están en `reports/prueba_estres.json` y `reports/prueba_final.json`, ligados al commit en que se corrieron.
@@ -154,6 +173,8 @@ En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la r
 ## Datos
 
 Ministerio de Salud del Perú, Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú). [Vigilancia Epidemiológica de dengue](https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue), Plataforma Nacional de Datos Abiertos, versión del 21 de octubre de 2026. Licencia Open Data Commons Attribution (ODC-BY).
+
+Datos de 2026: Ministerio de Salud del Perú, CDC Perú, [salas situacionales de dengue](https://www.dge.gob.pe/sala-situacional-dengue/) semanales (PDF), información pública. Se transcribieron a mano solo las cifras agregadas por departamento y semana, con la fuente, la página y el SHA-256 de cada PDF en `data/sala_situacional/fuentes.csv`; la transcripción puede tener errores que los totales no detecten.
 
 Índices de El Niño: NOAA NCEI, [ERSSTv5](https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/) (Niño 3.4 y Niño 1+2), dominio público. Para validarlos se usó el [ONI oficial de NOAA CPC](https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt). Copias fijadas en `data/external`.
 

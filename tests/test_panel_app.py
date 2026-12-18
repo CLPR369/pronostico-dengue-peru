@@ -54,8 +54,9 @@ def correr(vista: str | None = None, lang: str | None = None, **elegir) -> AppTe
 @pytest.fixture(scope="module")
 def vistas():
     v = {"evaluacion": correr(), "serie": correr("serie"), "metodo": correr("metodo"),
+         "prospectivo": correr("prospectivo"),
          "serie_baja": correr("serie", dep="ICA", periodo="desarrollo")}
-    v.update({f"{k}_en": correr(k, lang="en") for k in ("evaluacion", "serie", "metodo")})
+    v.update({f"{k}_en": correr(k, lang="en") for k in ("evaluacion", "serie", "metodo", "prospectivo")})
     v["serie_baja_en"] = correr("serie", lang="en", dep="ICA", periodo="desarrollo")
     return v
 
@@ -122,3 +123,11 @@ def test_contraste_wcag():
 def test_dependencias_del_panel_sin_lightgbm():
     req = (RAIZ / "app/requirements.txt").read_text(encoding="utf-8").lower()
     assert "lightgbm" not in req and "--hash=sha256:" in req
+
+
+def test_prospectivo_no_muestra_situacion_por_departamento(vistas):
+    es, en = texto(vistas["prospectivo"]), texto(vistas["prospectivo_en"])
+    assert "no un aviso" in es and "no concluyente por diseño" in es and "transcripción" in es
+    assert "not a warning" in en and "inconclusive by design" in en
+    for d in ("Lima", "Piura", "La Libertad", "Lambayeque", "Ica"):
+        assert d not in es and d not in en
