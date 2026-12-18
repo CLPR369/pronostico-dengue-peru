@@ -252,7 +252,7 @@ wheels = [
 
 [[package]]
 name = "pronostico-dengue-peru"
-version = "0.10.1"
+version = "0.10.2"
 source = { virtual = "." }
 dependencies = [
     { name = "lightgbm" },

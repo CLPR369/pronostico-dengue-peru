@@ -37,12 +37,13 @@ def t(es: str, en: str) -> str:
 
 def vistas() -> dict:
     return {"prospectivo": t("En curso: 2026-2027", "Ongoing: 2026-2027"),
+            "serie": t("Por departamento (2015-2025)", "By department (2015-2025)"),
             "validacion": t("Cómo se validó: 2015-2025", "How it was validated: 2015-2025"),
             "metodo": t("Método", "Method")}
 
 
 # Nombres de vista anteriores, para que los enlaces viejos sigan funcionando.
-ALIAS = {"evaluacion": "validacion", "serie": "validacion"}
+ALIAS = {"evaluacion": "validacion"}
 
 
 def periodos() -> dict:
@@ -293,14 +294,11 @@ def franja(r: dict) -> None:
         + '</div>', unsafe_allow_html=True)
 
 
-def vista_validacion(tb: pd.DataFrame, r: dict, abrir_serie: bool) -> None:
+def vista_validacion(r: dict) -> None:
     vista_evaluacion(r)
     with st.expander(t("Más detalle: error por periodo y calibración de los intervalos",
                        "More detail: error by period and interval calibration")):
         vista_evaluacion_detalle(r)
-    with st.expander(t("Pronósticos retrospectivos por departamento, 2015-2025",
-                       "Retrospective forecasts by department, 2015-2025"), expanded=abrir_serie):
-        vista_serie(tb, r)
 
 
 def vista_prospectivo(p: dict) -> None:
@@ -312,6 +310,12 @@ def vista_prospectivo(p: dict) -> None:
         "Each forecast is published with a date before the data that will judge it exist. It is a record for "
         "testing the method, not a warning: no department figures are shown here as the current situation.")
         + '</div>', unsafe_allow_html=True)
+    st.markdown('<div class="nota" style="margin:-0.4rem 0 1rem 0">' + t(
+        "¿Buscas un departamento? Ve a la pestaña «Por departamento (2015-2025)». El pronóstico piloto por "
+        f"departamento está en los <a href=\"{REPO}/releases\">Releases</a> y no se muestra en el panel.",
+        "Looking for a department? See the “By department (2015-2025)” tab. The pilot forecast by department "
+        f"is in the <a href=\"{REPO}/releases\">Releases</a> and is not shown in the panel.") + '</div>',
+        unsafe_allow_html=True)
     fc = p["pronosticos"]
     evaluados = sum(f["evaluados"] for f in fc)
     total = sum(len(f["objetivos"]) for f in fc)
@@ -545,12 +549,12 @@ def main() -> None:
                             label_visibility="collapsed")
     IDIOMA["en"] = idioma == "en"
 
-    st.title(t("Pronósticos semanales de dengue por departamento · Perú",
-               "Weekly dengue forecasts by department · Peru"))
-    st.markdown('<div class="subtitulo">' + t("Validación retrospectiva 2015-2025 y evaluación prospectiva en "
-                                              "curso, frente a líneas base simples",
-                                              "Retrospective validation 2015-2025 and ongoing prospective test, "
-                                              "against simple baselines")
+    st.title(t("Pronósticos semanales de dengue · Perú",
+               "Weekly dengue forecasts · Peru"))
+    st.markdown('<div class="subtitulo">' + t("Validación por departamento 2015-2025 y seguimiento nacional "
+                                              "2026-2027, frente a líneas base simples",
+                                              "Validation by department 2015-2025 and national follow-up "
+                                              "2026-2027, against simple baselines")
                 + f' · Christian Polo Rosas · <a href="{REPO}">{t("código y método", "code and method")}</a></div>',
                 unsafe_allow_html=True)
     primero, segundo = (DESCARGO_EN, DESCARGO_ES) if IDIOMA["en"] else (DESCARGO_ES, DESCARGO_EN)
@@ -565,8 +569,15 @@ def main() -> None:
     if vista == "prospectivo":
         franja(resumen)
         vista_prospectivo(cargar_prospectivo())
+    elif vista == "serie":
+        st.markdown('<div class="nota" style="margin-bottom:0.8rem">' + t(
+            "Pronósticos retrospectivos: cada semana de 2015-2025 se pronosticó usando solo lo que se sabía en ese "
+            "momento. Para 2026-2027 el panel no muestra cifras por departamento.",
+            "Retrospective forecasts: each week of 2015-2025 was forecast using only what was known at the time. "
+            "For 2026-2027 the panel shows no department figures.") + '</div>', unsafe_allow_html=True)
+        vista_serie(tabla, resumen)
     elif vista == "validacion":
-        vista_validacion(tabla, resumen, abrir_serie=st.query_params.get("vista") == "serie")
+        vista_validacion(resumen)
     else:
         vista_metodo(tabla, resumen)
 

@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.10.2 (diciembre de 2026): por departamento a un clic
+
+- Los pronósticos retrospectivos por departamento vuelven a su propia pestaña, "Por departamento (2015-2025)".
+- El título del panel ya no dice "por departamento": el subtítulo aclara que la validación es por departamento (2015-2025) y el seguimiento 2026-2027 es nacional.
+- La vista en curso indica dónde buscar un departamento y que el pronóstico piloto por departamento está en los Releases.
+
 ## 0.10.1 (diciembre de 2026): lo prospectivo primero
 
 - El panel abre en la evaluación en curso 2026-2027, con el resultado retrospectivo en una franja visible arriba.

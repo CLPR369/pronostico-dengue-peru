@@ -141,3 +141,11 @@ def test_prospectivo_no_muestra_situacion_por_departamento(vistas):
     assert "not a warning" in en and "inconclusive by design" in en
     for d in ("Lima", "Piura", "La Libertad", "Lambayeque", "Ica"):
         assert d not in es and d not in en
+
+
+def test_vista_por_departamento_a_un_clic_y_titulo_honesto(vistas):
+    es, en = texto(vistas["inicio"]), texto(vistas["inicio_en"])
+    assert "Por departamento (2015-2025)" in es and "By department (2015-2025)" in en
+    assert "Pronósticos semanales de dengue por departamento" not in es
+    assert "seguimiento nacional 2026-2027" in es
+    assert "Departamento (orden alfabético)" in texto(vistas["serie"])

@@ -6,7 +6,7 @@
 - **Qué se encontró:** en 2015-2025 no se distinguió claramente de una regla simple, repetir la última semana conocida (WIS relativo 0,93 en 2025; permutación p = 0,25).
 - **Qué sigue:** desde el 18 de diciembre de 2026 el mismo modelo pronostica semanas que nadie conoce todavía y cada pronóstico queda fechado en un [Release](../../releases) antes del dato. La prueba formal son las semanas 1 a 13 de 2027; su resultado se publicará hacia mayo de 2027, sea cual sea ([más abajo](#evaluación-prospectiva-en-curso-2026-2027)).
 
-**Estado: v0.10.1.**
+**Estado: v0.10.2.**
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
@@ -125,7 +125,7 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 
 ## Panel
 
-Panel en Streamlit (en español, con opción en inglés) con tres vistas: la evaluación en curso 2026-2027 (se abre en ella, con el resultado retrospectivo en una franja visible arriba), cómo se validó 2015-2025 (resumen, con el detalle y los pronósticos retrospectivos por departamento en desplegables) y el método. La vista en curso no muestra cifras de pronóstico por departamento como situación actual: los pronósticos registrados están en los Releases. Lee solo `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`), `data/panel/resumen.json` y `data/panel/prospectivo.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho, no es una alerta) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en todas las vistas, que el resultado nulo se ve al abrir, que no hay palabras, colores ni columnas prohibidas ni cifras por departamento en la vista en curso, y que el contraste de los textos cumple WCAG AA.
+Panel en Streamlit (en español, con opción en inglés) con cuatro vistas: la evaluación en curso 2026-2027 (se abre en ella, con el resultado retrospectivo en una franja visible arriba), los pronósticos retrospectivos por departamento 2015-2025, cómo se validó 2015-2025 (resumen, con el detalle en un desplegable) y el método. La vista en curso no muestra cifras de pronóstico por departamento como situación actual: los pronósticos registrados están en los Releases. Lee solo `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`), `data/panel/resumen.json` y `data/panel/prospectivo.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho, no es una alerta) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en todas las vistas, que el resultado nulo se ve al abrir, que no hay palabras, colores ni columnas prohibidas ni cifras por departamento en la vista en curso, y que el contraste de los textos cumple WCAG AA.
 
 ![Panel: cómo se validó](reports/figures/panel_validacion.png)
 
@@ -156,6 +156,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.9.4 | Ajustes finales antes de publicar y auditoría semanal de dependencias | listo |
 | v0.10.0 | Evaluación prospectiva: serie 2026 desde los informes del CDC, retraso real medido, protocolo y pronóstico piloto | listo |
 | v0.10.1 | El panel abre en la evaluación en curso; la validación 2015-2025 queda resumida en una pestaña | listo |
+| v0.10.2 | Vista por departamento en su propia pestaña; el título ya no promete cifras por departamento para 2026-2027 | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir
