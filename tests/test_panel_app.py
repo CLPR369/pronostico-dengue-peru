@@ -53,12 +53,22 @@ def correr(vista: str | None = None, lang: str | None = None, **elegir) -> AppTe
 
 @pytest.fixture(scope="module")
 def vistas():
-    v = {"evaluacion": correr(), "serie": correr("serie"), "metodo": correr("metodo"),
-         "prospectivo": correr("prospectivo"),
+    v = {"inicio": correr(), "evaluacion": correr("validacion"), "serie": correr("serie"),
+         "metodo": correr("metodo"), "prospectivo": correr("prospectivo"),
          "serie_baja": correr("serie", dep="ICA", periodo="desarrollo")}
-    v.update({f"{k}_en": correr(k, lang="en") for k in ("evaluacion", "serie", "metodo", "prospectivo")})
+    v.update({f"{k}_en": correr(k if k != "evaluacion" else "validacion", lang="en")
+              for k in ("evaluacion", "serie", "metodo", "prospectivo")})
+    v["inicio_en"] = correr(lang="en")
     v["serie_baja_en"] = correr("serie", lang="en", dep="ICA", periodo="desarrollo")
     return v
+
+
+def test_abre_en_lo_prospectivo_con_el_resultado_nulo_visible(vistas):
+    es, en = texto(vistas["inicio"]), texto(vistas["inicio_en"])
+    assert "El mismo modelo, sin cambios" in es and "no se distinguió claramente de la persistencia" in es
+    assert "not clearly distinguishable from persistence" in en
+    fi = RESUMEN["periodos"]["final"]
+    assert f"p = {fi['permutacion_p']:.2f}" in es and f"{fi['wis_relativo_casos']:.2f}" in es
 
 
 def test_abre_en_espanol(vistas):

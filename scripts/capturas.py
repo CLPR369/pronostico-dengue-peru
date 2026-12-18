@@ -22,7 +22,7 @@ SALIDA = RAIZ / "reports/figures"
 # Vista -> alto de la ventana. Streamlit desplaza un contenedor interno, así que la captura de página
 # completa no sirve: se usa una ventana alta.
 TITULO = "Pronósticos semanales de dengue por departamento"
-VISTAS = {"evaluacion": 2050, "prospectivo": 1500, "serie&dep=PIURA": 1150, "metodo": 1050}
+VISTAS = {"prospectivo": 1600, "validacion": 1300, "serie&dep=PIURA": 2600, "metodo": 1050}
 ANCHO = 1400
 CANDIDATOS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -76,8 +76,8 @@ def main() -> None:
                 pagina.goto(f"http://127.0.0.1:{puerto}/?vista={vista}")
                 pagina.get_by_text(TITULO).wait_for(timeout=60_000)
                 pagina.wait_for_load_state("networkidle")
-                if vista != "metodo":
-                    pagina.locator(".js-plotly-plot").first.wait_for(timeout=60_000)
+                if vista.startswith(("prospectivo", "serie")):
+                    pagina.locator(".js-plotly-plot >> visible=true").first.wait_for(timeout=60_000)
                 pagina.wait_for_timeout(3000)            # deja terminar las animaciones de Plotly
                 pagina.screenshot(path=str(destino))
                 pagina.close()

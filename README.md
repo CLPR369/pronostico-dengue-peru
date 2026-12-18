@@ -2,7 +2,11 @@
 
 > **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico personal: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú, no es una fuente oficial y no tiene relación con mi empleador. La situación oficial del dengue está en la [sala situacional del CDC](https://www.dge.gob.pe/sala-situacional-dengue/).
 
-**Estado: v0.10.0.** Validación retrospectiva terminada; [evaluación prospectiva en curso](#evaluación-prospectiva-en-curso-2026-2027): el primer pronóstico registrado es del 18 de diciembre de 2026.
+- **Qué es:** un modelo que pronostica cuántos casos de dengue se notificarán en cada departamento del Perú de 1 a 4 semanas antes, y una evaluación honesta de si eso sirve.
+- **Qué se encontró:** en 2015-2025 no se distinguió claramente de una regla simple, repetir la última semana conocida (WIS relativo 0,93 en 2025; permutación p = 0,25).
+- **Qué sigue:** desde el 18 de diciembre de 2026 el mismo modelo pronostica semanas que nadie conoce todavía y cada pronóstico queda fechado en un [Release](../../releases) antes del dato. La prueba formal son las semanas 1 a 13 de 2027; su resultado se publicará hacia mayo de 2027, sea cual sea ([más abajo](#evaluación-prospectiva-en-curso-2026-2027)).
+
+**Estado: v0.10.1.**
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
@@ -11,7 +15,7 @@
 - **What I learned:** a simple baseline is hard to beat at 1-4 weeks; a careful evaluation (reporting delay, interval checks, a plan fixed in advance) matters more than the model; the same code gives slightly different numbers on Windows and Linux.
 - The code was written with an AI assistant (Claude) and reviewed by me. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in Spanish with an English option (`?lang=en`); the rest of this README is in Spanish ([leer en español](#resultado)).
 
-![Panel: evaluation view](reports/figures/panel_evaluacion.png)
+![Panel: ongoing 2026-2027 view](reports/figures/panel_prospectivo.png)
 
 ¿Puede un modelo de aprendizaje automático pronosticar mejor que una regla simple los casos de dengue que se notificarán en las próximas 1 a 4 semanas en 18 departamentos del Perú? Este proyecto responde con una validación retrospectiva: cada semana de 2015 a 2025 se simula usando solo los datos que habrían estado disponibles en ese momento. El modelo, el criterio de fallo y una huella del código se fijaron en un commit **antes** de mirar 2023-2025 ([docs/PRERREGISTRO.md](docs/PRERREGISTRO.md)). Ese registro es autodeclarado: se hizo el mismo día que las pruebas, en un repositorio local, y los totales nacionales de 2025 ya se habían visto en la auditoría; el historial de git muestra el orden de los pasos, pero no prueba cuándo se dieron.
 
@@ -121,11 +125,11 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 
 ## Panel
 
-Panel en Streamlit (en español, con opción en inglés) con tres vistas: la evaluación (se abre en ella), los pronósticos por departamento y el método. Solo lee la tabla liviana `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`) y `data/panel/resumen.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en las tres vistas, que no hay palabras, colores ni columnas prohibidas y que el contraste de los textos cumple WCAG AA.
+Panel en Streamlit (en español, con opción en inglés) con tres vistas: la evaluación en curso 2026-2027 (se abre en ella, con el resultado retrospectivo en una franja visible arriba), cómo se validó 2015-2025 (resumen, con el detalle y los pronósticos retrospectivos por departamento en desplegables) y el método. La vista en curso no muestra cifras de pronóstico por departamento como situación actual: los pronósticos registrados están en los Releases. Lee solo `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`), `data/panel/resumen.json` y `data/panel/prospectivo.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho, no es una alerta) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en todas las vistas, que el resultado nulo se ve al abrir, que no hay palabras, colores ni columnas prohibidas ni cifras por departamento en la vista en curso, y que el contraste de los textos cumple WCAG AA.
 
-![Panel: evaluación](reports/figures/panel_evaluacion.png)
+![Panel: cómo se validó](reports/figures/panel_validacion.png)
 
-![Panel: pronósticos de Piura](reports/figures/panel_serie.png)
+![Panel: pronósticos retrospectivos de Piura](reports/figures/panel_serie.png)
 
 ```bash
 uv run --with-requirements app/requirements.txt streamlit run app/app.py
@@ -151,6 +155,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.9.3 | Panel en español con opción en inglés | listo |
 | v0.9.4 | Ajustes finales antes de publicar y auditoría semanal de dependencias | listo |
 | v0.10.0 | Evaluación prospectiva: serie 2026 desde los informes del CDC, retraso real medido, protocolo y pronóstico piloto | listo |
+| v0.10.1 | El panel abre en la evaluación en curso; la validación 2015-2025 queda resumida en una pestaña | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir

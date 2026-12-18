@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.10.1 (diciembre de 2026): lo prospectivo primero
+
+- El panel abre en la evaluación en curso 2026-2027, con el resultado retrospectivo en una franja visible arriba.
+- "Evaluación" y "Pronósticos por departamento" se unen en "Cómo se validó: 2015-2025": resumen visible y detalle en desplegables. No se quitó ningún contenido; los enlaces viejos (`?vista=evaluacion`, `?vista=serie`) siguen funcionando.
+- El README abre con qué es, qué se encontró y qué sigue.
+
 ## 0.10.0 (diciembre de 2026): evaluación prospectiva
 
 - Serie 2026 por departamento y semana, transcrita de cinco salas situacionales semanales del CDC-MINSA (SE 21, 38, 42, 46 y 48) y validada con los totales de cada tabla (`scripts/serie_2026.py`, `data/sala_situacional/`).

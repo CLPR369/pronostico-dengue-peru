@@ -36,9 +36,13 @@ def t(es: str, en: str) -> str:
 
 
 def vistas() -> dict:
-    return {"evaluacion": t("Evaluación", "Evaluation"),
-            "prospectivo": t("En curso: 2026-2027", "Ongoing: 2026-2027"),
-            "serie": t("Pronósticos por departamento", "Forecasts by department"), "metodo": t("Método", "Method")}
+    return {"prospectivo": t("En curso: 2026-2027", "Ongoing: 2026-2027"),
+            "validacion": t("Cómo se validó: 2015-2025", "How it was validated: 2015-2025"),
+            "metodo": t("Método", "Method")}
+
+
+# Nombres de vista anteriores, para que los enlaces viejos sigan funcionando.
+ALIAS = {"evaluacion": "validacion", "serie": "validacion"}
 
 
 def periodos() -> dict:
@@ -90,6 +94,8 @@ section[data-testid="stSidebar"] {{ background: linear-gradient(180deg, #1B1540 
 .titular {{ font-size: 1.15rem; font-weight: 600; color: {TEXTO}; margin-bottom: 0.2rem; }}
 .titular-es {{ color: {TENUE}; margin-bottom: 1rem; }}
 .nota {{ color: {TENUE}; font-size: 0.84rem; }}
+.franja {{ border-left: 4px solid {CIAN}; background: rgba(34,211,238,0.06); border-radius: 10px;
+          padding: 10px 14px; color: {TEXTO}; font-size: 0.9rem; margin-bottom: 1.2rem; }}
 div[data-testid="stPlotlyChart"] {{ background: linear-gradient(145deg, #1E1747 0%, #15103A 100%);
     border-radius: 18px; padding: 10px 6px 4px 6px; border: 1px solid rgba(139,92,246,0.18); }}
 .modebar-container {{ display: none; }}
@@ -197,6 +203,10 @@ def vista_evaluacion(r: dict) -> None:
         f"computed after the test. Exploratory comparisons are not corrected for multiplicity.")
         + '</div>', unsafe_allow_html=True)
 
+
+def vista_evaluacion_detalle(r: dict) -> None:
+    p = r["periodos"]
+    cobertura_ic = r["cobertura_real_ic_bootstrap"]
     fig = go.Figure()
     etiquetas = list(periodos().values())
     for i, k in enumerate(periodos()):
@@ -266,6 +276,31 @@ def vista_evaluacion(r: dict) -> None:
         f"Low model calibration (coverage below {umbral} in 2015-2022): {lista}. The model's intervals there are "
         "unreliable; the cause was not studied. Errors and coverage by department describe the model and the "
         "reported data, not the work of regional health offices, and do not rank departments against each other.") + '</div>', unsafe_allow_html=True)
+
+
+def franja(r: dict) -> None:
+    """Resultado retrospectivo en una línea, siempre visible sobre la evaluación en curso."""
+    p = r["periodos"]
+    w = " / ".join(num(p[k]["wis_relativo"][0]) for k in ("desarrollo", "estres", "final"))
+    pf = num(p["final"]["permutacion_p"])
+    st.markdown('<div class="franja">' + t(
+        f"<b>Validación 2015-2025:</b> el modelo no se distinguió claramente de la persistencia (repetir la "
+        f"última semana). WIS relativo {w} en 2015-2022 / 2023-2024 / 2025; en 2025, permutación p = {pf} y "
+        f"{num(p['final']['wis_relativo_casos'])} en número de casos. Detalle en «Cómo se validó».",
+        f"<b>Validation 2015-2025:</b> the model was not clearly distinguishable from persistence (repeating "
+        f"the last week). Relative WIS {w} in 2015-2022 / 2023-2024 / 2025; in 2025, permutation p = {pf} and "
+        f"{num(p['final']['wis_relativo_casos'])} in number of cases. Details under “How it was validated”.")
+        + '</div>', unsafe_allow_html=True)
+
+
+def vista_validacion(tb: pd.DataFrame, r: dict, abrir_serie: bool) -> None:
+    vista_evaluacion(r)
+    with st.expander(t("Más detalle: error por periodo y calibración de los intervalos",
+                       "More detail: error by period and interval calibration")):
+        vista_evaluacion_detalle(r)
+    with st.expander(t("Pronósticos retrospectivos por departamento, 2015-2025",
+                       "Retrospective forecasts by department, 2015-2025"), expanded=abrir_serie):
+        vista_serie(tb, r)
 
 
 def vista_prospectivo(p: dict) -> None:
@@ -522,16 +557,16 @@ def main() -> None:
     st.markdown(f'<div class="descargo">{primero}<br><span class="es">{segundo}</span></div>',
                 unsafe_allow_html=True)
 
-    pedida = st.query_params.get("vista", "evaluacion")
+    pedida = st.query_params.get("vista", "prospectivo")
+    pedida = ALIAS.get(pedida, pedida)
     vista = st.radio(t("Vista", "View"), list(vistas()), format_func=vistas().get, horizontal=True,
                      index=list(vistas()).index(pedida) if pedida in vistas() else 0, key="vista",
                      label_visibility="collapsed")
-    if vista == "evaluacion":
-        vista_evaluacion(resumen)
-    elif vista == "prospectivo":
+    if vista == "prospectivo":
+        franja(resumen)
         vista_prospectivo(cargar_prospectivo())
-    elif vista == "serie":
-        vista_serie(tabla, resumen)
+    elif vista == "validacion":
+        vista_validacion(tabla, resumen, abrir_serie=st.query_params.get("vista") == "serie")
     else:
         vista_metodo(tabla, resumen)
 
