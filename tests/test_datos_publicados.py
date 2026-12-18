@@ -56,3 +56,10 @@ def test_referencia_fijada():
     r = json.loads((RAIZ / "reports/lineas_base.json").read_text(encoding="utf-8"))
     assert r["referencia"] == "persistencia"
     assert r["n_origenes"] == 414
+
+
+def test_codigo_coincide_con_prerregistro():
+    """El modelo y la evaluación no cambiaron desde el prerregistro."""
+    from dengue.sello import huella, huella_registrada
+
+    assert huella() == huella_registrada()

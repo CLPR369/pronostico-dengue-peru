@@ -1,0 +1,4 @@
+# Los datos se guardan byte a byte para que su SHA-256 no cambie entre sistemas.
+data/** -text
+*.parquet binary
+*.png binary
