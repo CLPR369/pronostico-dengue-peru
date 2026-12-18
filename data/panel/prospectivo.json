@@ -211,6 +211,83 @@
    ]
   }
  },
+ "pronostico_nacional": [
+  {
+   "origen": "2026-SE50",
+   "departamentos": 18,
+   "informe_visible": "2026-SE48",
+   "observado_18": {
+    "semanas": [
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48
+    ],
+    "casos": [
+     2394,
+     2617,
+     2988,
+     3226,
+     3484,
+     4263,
+     4655,
+     5724,
+     6926,
+     7950,
+     10443,
+     12802,
+     14693,
+     15556,
+     13549
+    ]
+   },
+   "objetivos": [
+    {
+     "objetivo": "2026-SE51",
+     "inicio_semana": "2026-12-20",
+     "mediana": 17385,
+     "p10_suma": 8310,
+     "p90_suma": 46231,
+     "persistencia": 13541
+    },
+    {
+     "objetivo": "2026-SE52",
+     "inicio_semana": "2026-12-27",
+     "mediana": 15183,
+     "p10_suma": 6678,
+     "p90_suma": 48889,
+     "persistencia": 13537
+    },
+    {
+     "objetivo": "2027-SE01",
+     "inicio_semana": "2027-01-03",
+     "mediana": 17109,
+     "p10_suma": 6771,
+     "p90_suma": 68107,
+     "persistencia": 13535
+    },
+    {
+     "objetivo": "2027-SE02",
+     "inicio_semana": "2027-01-10",
+     "mediana": 17631,
+     "p10_suma": 6569,
+     "p90_suma": 81704,
+     "persistencia": 13522
+    }
+   ]
+  }
+ ],
  "retraso_por_antiguedad": {
   "0": 0.899,
   "1": 1.266,

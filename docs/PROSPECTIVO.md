@@ -24,6 +24,9 @@ fechado en un Release público de GitHub antes de que exista el dato que lo eval
 - **Transcripción:** la tabla es una imagen y se transcribe a mano. Cada tabla debe cuadrar con sus propios
   totales por fila y por columna; si uno no cuadra, esa versión no se usa. Las transcripciones, la URL, la
   página y el SHA-256 de cada PDF están en `data/sala_situacional/`.
+- **Segunda lectura:** cada tabla se leyó otra vez, celda a celda, desde una imagen de mayor resolución de la
+  página y sin mirar la primera transcripción (`data/sala_situacional/verificacion/`). Las dos lecturas
+  coinciden en las 2 341 celdas de las cinco tablas; una prueba automática exige que sigan coincidiendo.
 - **Serie 2026:** cada semana se toma de la versión más reciente que la trae semana a semana. Las semanas
   que una versión posterior solo da como acumulado (1-15, 1-27, 1-30, 1-33) se escalan, en cascada, para
   sumar ese acumulado; así la suma 1-33 coincide con la versión SE 48. El ajuste es pequeño en la mayoría de
@@ -82,8 +85,8 @@ fechado en un Release público de GitHub antes de que exista el dato que lo eval
 
 ## Limitaciones conocidas
 
-- La transcripción manual puede tener errores; la validación con totales detecta los de suma, no un
-  intercambio entre dos celdas que se compensen.
+- La transcripción puede tener errores. Los totales detectan los de suma y la segunda lectura los de lectura,
+  pero las dos lecturas siguen el mismo procedimiento y podrían repetir un mismo error de imagen.
 - El modelo se entrenó con datos finales del CSV; en el origen ve datos provisionales del informe, que
   primero se inflan y luego bajan. Eso puede perjudicarlo frente a la persistencia, que ve lo mismo.
 - 2026-2027 es una epidemia con un El Niño fuerte probable: un régimen poco visto en el entrenamiento.
@@ -91,4 +94,8 @@ fechado en un Release público de GitHub antes de que exista el dato que lo eval
 
 ## Desviaciones
 
-Ninguna por ahora.
+- **Pronóstico nacional en el panel (18 de diciembre de 2026).** Al principio el panel no mostraba ninguna
+  cifra del pronóstico. Ahora muestra la suma nacional de los 18 departamentos (mediana, persistencia y una
+  banda aproximada), con fechas reales y el aviso de que es experimental y no es una alerta. Las cifras por
+  departamento siguen fuera del panel; están en el Release. No cambia el pronóstico, el modelo ni la
+  evaluación.

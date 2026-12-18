@@ -149,3 +149,14 @@ def test_vista_por_departamento_a_un_clic_y_titulo_honesto(vistas):
     assert "Pronósticos semanales de dengue por departamento" not in es
     assert "seguimiento nacional 2026-2027" in es
     assert "Departamento (orden alfabético)" in texto(vistas["serie"])
+
+
+def test_grafico_principal_muestra_el_inicio_de_2027(vistas):
+    import json
+    from pathlib import Path
+    ruta = Path(__file__).resolve().parents[1] / "data/panel/prospectivo.json"
+    p = json.loads(ruta.read_text(encoding="utf-8"))
+    objs = p["pronostico_nacional"][0]["objetivos"]
+    assert [o["objetivo"] for o in objs][-2:] == ["2027-SE01", "2027-SE02"]
+    es = texto(vistas["inicio"])
+    assert "Suma de los 18 departamentos con pronóstico" in es and "no para anticipar la epidemia" in es

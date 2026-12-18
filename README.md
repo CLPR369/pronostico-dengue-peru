@@ -6,7 +6,7 @@
 - **Qué se encontró:** en 2015-2025 no se distinguió claramente de una regla simple, repetir la última semana conocida (WIS relativo 0,93 en 2025; permutación p = 0,25).
 - **Qué sigue:** desde el 18 de diciembre de 2026 el mismo modelo pronostica semanas que nadie conoce todavía y cada pronóstico queda fechado en un [Release](../../releases) antes del dato. La prueba formal son las semanas 1 a 13 de 2027; su resultado se publicará hacia mayo de 2027, sea cual sea ([más abajo](#evaluación-prospectiva-en-curso-2026-2027)).
 
-**Estado: v0.10.2.**
+**Estado: v0.10.3.**
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
@@ -29,7 +29,7 @@ El IC excluye el 1 y la permutación no, porque son métodos distintos: el IC bo
 
 Un pronóstico que solo se evalúa sobre el pasado no prueba que sirva. Por eso el mismo modelo, sin cambios, ahora pronostica semanas que todavía no ocurrieron o que nadie conoce aún, con el dato tal como lo publica el CDC cada semana. Cada pronóstico se publica como un [Release](../../releases) fechado antes de que exista el dato que lo evalúa, y el criterio de éxito, fracaso y "no concluyente" se fijó antes de empezar ([docs/PROSPECTIVO.md](docs/PROSPECTIVO.md)).
 
-- **Datos de 2026:** el CSV abierto llega hasta 2025. Los datos de 2026 salen de la sala situacional semanal del CDC-MINSA, cuya tabla por departamento y semana se transcribe y se valida con sus propios totales ([data/sala_situacional](data/sala_situacional)). Es la misma serie: los totales por departamento de 2021-2025 del CDC coinciden exactamente con el CSV.
+- **Datos de 2026:** el CSV abierto llega hasta 2025. Los datos de 2026 salen de la sala situacional semanal del CDC-MINSA, cuya tabla por departamento y semana se transcribe, se valida con sus propios totales y se lee una segunda vez celda a celda: las 2 341 celdas coinciden ([data/sala_situacional](data/sala_situacional)). Es la misma serie: los totales por departamento de 2021-2025 del CDC coinciden exactamente con el CSV.
 - **Hallazgo: el retraso real no es el que se suponía.** Comparando cinco informes sucesivos, una semana aparece primero **alrededor de 27 % más alta** de lo que quedará (entre 1 y 3 semanas después), y luego baja a medida que se descartan casos probables; a las 8 semanas la diferencia es de ~4 %. La última semana de cada informe, en cambio, llega incompleta (~70 %). La validación retrospectiva solo simulaba lo segundo ([reports/retraso_real.json](reports/retraso_real.json); son pocas comparaciones y a nivel nacional).
 - **Piloto, origen 18 de diciembre de 2026 (semana 50):** pronóstico de las semanas 51 y 52 de 2026 y 1 y 2 de 2027 para 18 departamentos ([forecasts/2026-SE50.csv](forecasts/2026-SE50.csv)). Un solo origen no tiene potencia: **es no concluyente por diseño** y se publicará su resultado, sea cual sea.
 - **Prueba formal:** un pronóstico por semana, de la semana 1 a la 13 de 2027. Éxito si el error a 1 semana es menor que 0,90 veces el de la persistencia y el intervalo de confianza queda bajo 1; fracaso si llega a 1 o más; lo demás, no concluyente. "No concluyente" es un resultado esperable con 13 semanas.
@@ -157,6 +157,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.10.0 | Evaluación prospectiva: serie 2026 desde los informes del CDC, retraso real medido, protocolo y pronóstico piloto | listo |
 | v0.10.1 | El panel abre en la evaluación en curso; la validación 2015-2025 queda resumida en una pestaña | listo |
 | v0.10.2 | Vista por departamento en su propia pestaña; el título ya no promete cifras por departamento para 2026-2027 | listo |
+| v0.10.3 | El panel muestra el pronóstico nacional del inicio de 2027; segunda lectura de las tablas del CDC | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir
@@ -180,7 +181,7 @@ En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la r
 
 Ministerio de Salud del Perú, Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú). [Vigilancia Epidemiológica de dengue](https://www.datosabiertos.gob.pe/dataset/vigilancia-epidemiol%C3%B3gica-de-dengue), Plataforma Nacional de Datos Abiertos, versión del 21 de octubre de 2026. Licencia Open Data Commons Attribution (ODC-BY).
 
-Datos de 2026: Ministerio de Salud del Perú, CDC Perú, [salas situacionales de dengue](https://www.dge.gob.pe/sala-situacional-dengue/) semanales (PDF), información pública. Se transcribieron a mano solo las cifras agregadas por departamento y semana, con la fuente, la página y el SHA-256 de cada PDF en `data/sala_situacional/fuentes.csv`; la transcripción puede tener errores que los totales no detecten.
+Datos de 2026: Ministerio de Salud del Perú, CDC Perú, [salas situacionales de dengue](https://www.dge.gob.pe/sala-situacional-dengue/) semanales (PDF), información pública. Se transcribieron a mano solo las cifras agregadas por departamento y semana, con la fuente, la página y el SHA-256 de cada PDF en `data/sala_situacional/fuentes.csv`; una segunda lectura independiente coincide en todas las celdas, aunque un mismo error de lectura repetido en ambas no se detectaría.
 
 Índices de El Niño: NOAA NCEI, [ERSSTv5](https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/) (Niño 3.4 y Niño 1+2), dominio público. Para validarlos se usó el [ONI oficial de NOAA CPC](https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt). Copias fijadas en `data/external`.
 

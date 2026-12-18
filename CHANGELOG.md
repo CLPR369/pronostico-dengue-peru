@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.10.3 (diciembre de 2026): el inicio de 2027 a la vista
+
+- Gráfico principal de la vista en curso: casos nacionales de 2026 y el pronóstico registrado para las semanas 51-52 de 2026 y 1-2 de 2027, con semanas y meses en el eje x y una línea donde empieza 2027. Solo la suma nacional; nada por departamento.
+- Segunda lectura, celda a celda, de las cinco tablas transcritas del CDC: coinciden las 2 341 celdas. Una prueba exige que sigan coincidiendo.
+
 ## 0.10.2 (diciembre de 2026): por departamento a un clic
 
 - Los pronósticos retrospectivos por departamento vuelven a su propia pestaña, "Por departamento (2015-2025)".

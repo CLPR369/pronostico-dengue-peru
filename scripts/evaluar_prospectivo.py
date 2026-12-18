@@ -8,7 +8,7 @@ Si el año terminó antes, se usa el último informe de ese año (lectura inform
 Se informa también la lectura preliminar a 4 semanas. Un objetivo sin informe todavía queda pendiente.
 
 Salida: reports/prospectivo.json y data/panel/prospectivo.json (lo que lee el panel: sin pronósticos por
-departamento, solo informes nacionales, retraso medido y estado de la evaluación).
+departamento; informes nacionales, pronóstico nacional, retraso medido y estado de la evaluación).
 """
 from __future__ import annotations
 
@@ -130,7 +130,33 @@ def panel(inf, res: dict) -> None:
                        "objetivos": [o["objetivo"] for o in finales],
                        "evaluados": sum(o.get("estado") != "pendiente" for o in finales),
                        "razon_error_log": [o.get("razon_error_log") for o in finales]})
-    salida = {"informes_nacionales": nacional,
+    # Pronóstico nacional: suma de los 18 departamentos pronosticados. La banda suma los límites del 80 % por
+    # departamento: es más ancha que un intervalo nacional verdadero y se muestra como aproximada.
+    i10, i90 = NIVELES.tolist().index(0.1), NIVELES.tolist().index(0.9)
+    nac_pron = []
+    for f in sorted((RAIZ / "forecasts").glob("*.json")):
+        fc = json.loads(f.read_text(encoding="utf-8"))
+        q = fc["cuantiles"]
+        qm, qp = np.array(q["modelo"]), np.array(q["persistencia"])
+        tabla = {}
+        with open(f.with_suffix(".csv"), encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                tabla[(int(r["anio"]), int(r["semana"]))] = r["inicio_semana"]
+        ultimo = max(inf)
+        obs = inf[ultimo]
+        semanas = sorted(obs["TOTAL PERU"])
+        nac_pron.append({
+            "origen": fc["origen"], "departamentos": len(q["departamentos"]),
+            "informe_visible": f"{ultimo[0]}-SE{ultimo[1]:02d}",
+            "observado_18": {"semanas": semanas,
+                             "casos": [sum(obs[d].get(s, 0) for d in q["departamentos"]) for s in semanas]},
+            "objetivos": [{"objetivo": o, "inicio_semana": tabla[(int(o[:4]), int(o[-2:]))],
+                           "mediana": round(float(qm[:, j, I50].sum())),
+                           "p10_suma": round(float(qm[:, j, i10].sum())),
+                           "p90_suma": round(float(qm[:, j, i90].sum())),
+                           "persistencia": round(float(qp[:, j, I50].sum()))}
+                          for j, o in enumerate(fc["objetivos"])]})
+    salida = {"informes_nacionales": nacional, "pronostico_nacional": nac_pron,
               "retraso_por_antiguedad": {k: v["mediana"] for k, v in retraso["por_antiguedad"].items()},
               "ultima_semana": retraso["ultima_semana_en_su_informe_frente_a_dos_semanas_despues"],
               "pronosticos": estado, "prueba_formal": res.get("prueba_formal"), "veredicto": res["veredicto"]}

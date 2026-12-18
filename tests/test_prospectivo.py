@@ -68,3 +68,12 @@ def test_pronostico_registrado_tiene_aviso_y_objetivos_futuros(f):
     assert all(o > fc["origen"] for o in fc["objetivos"])
     assert fc["visible_hasta"] < fc["origen"]
     assert len(fc["cuantiles"]["departamentos"]) == 18
+
+
+def test_segunda_lectura_coincide_celda_a_celda():
+    """Cada tabla se leyó dos veces de la imagen del PDF; las dos lecturas deben ser idénticas."""
+    base = RAIZ / "data/sala_situacional"
+    for f in sorted((base / "transcripcion").glob("*.csv")):
+        segunda = base / "verificacion" / f.name
+        assert segunda.exists(), f.name
+        assert f.read_text(encoding="utf-8").split() == segunda.read_text(encoding="utf-8").split(), f.name

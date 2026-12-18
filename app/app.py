@@ -328,6 +328,7 @@ def vista_prospectivo(p: dict) -> None:
             t("éxito, fracaso o no concluyente, fijado antes", "success, failure or inconclusive, set beforehand"),
             MAGENTA)
     st.write("")
+    grafico_pronostico(p)
     fig = go.Figure()
     colores = [VIOLETA, CIAN, AMBAR, MAGENTA]
     informes = [k for k in p["informes_nacionales"] if int(k[-2:]) >= 38]
@@ -373,6 +374,107 @@ def vista_prospectivo(p: dict) -> None:
         "sus informes semanales; la transcripción puede tener errores.",
         "Official dengue situation: CDC-MINSA situation room (dge.gob.pe). 2026 data transcribed from its weekly "
         "reports; transcription may contain errors.") + '</div>', unsafe_allow_html=True)
+
+
+MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+INICIO_SE1_2026 = pd.Timestamp("2026-01-04")   # domingo de inicio de la semana epidemiológica 1 de 2026
+
+
+def grafico_pronostico(p: dict) -> None:
+    """Serie nacional del último informe y el pronóstico registrado, con fechas reales en el eje x."""
+    if not p.get("pronostico_nacional"):
+        return
+    x = p["pronostico_nacional"][-1]
+    obs = x["observado_18"]
+    sem = [s for s in obs["semanas"] if s >= 22]
+    cas = [c for s, c in zip(obs["semanas"], obs["casos"], strict=True) if s >= 22]
+    fechas = [INICIO_SE1_2026 + pd.Timedelta(weeks=s - 1) for s in sem]
+    objs = x["objetivos"]
+    f_obj = [pd.Timestamp(o["inicio_semana"]) for o in objs]
+    etiq = [o["objetivo"].replace("-SE", t(", sem. ", ", wk ")) for o in objs]
+    ini_2027 = pd.Timestamp("2027-01-03")
+    fin = f_obj[-1] + pd.Timedelta(days=10)
+    reciente = fechas[-4]
+    fig = go.Figure()
+    fig.add_vrect(x0=reciente - pd.Timedelta(days=3), x1=fechas[-1] + pd.Timedelta(days=3),
+                  fillcolor=AMBAR, opacity=0.07, line_width=0)
+    fig.add_vrect(x0=f_obj[0] - pd.Timedelta(days=3), x1=fin, fillcolor=MAGENTA, opacity=0.07, line_width=0)
+    fig.add_trace(go.Scatter(
+        x=f_obj + f_obj[::-1], y=[o["p90_suma"] for o in objs] + [o["p10_suma"] for o in objs][::-1],
+        fill="toself", fillcolor="rgba(232,121,249,0.13)", line=dict(width=0), hoverinfo="skip", mode="lines",
+        name=t("Banda aproximada del 80 % (más ancha que la real)", "Approximate 80 % band (wider than the true one)")))
+    fig.add_trace(go.Scatter(
+        x=fechas, y=cas, mode="lines+markers", line=dict(color=CIAN, width=2.6), marker=dict(size=5),
+        name=t(f"Casos notificados (informe {x['informe_visible'][-4:]})",
+               f"Reported cases (report {x['informe_visible'][-4:]})"),
+        customdata=sem, hovertemplate=t("Sem. %{customdata} de 2026: %{y:,.0f}", "Wk %{customdata} 2026: %{y:,.0f}")
+        + "<extra></extra>"))
+    fig.add_trace(go.Scatter(
+        x=[fechas[-1]] + f_obj, y=[cas[-1]] + [o["persistencia"] for o in objs], mode="lines",
+        line=dict(color=AMBAR, width=2, dash="dash"), name=t("Persistencia (repetir la última semana)",
+                                                              "Persistence (repeat the last week)"),
+        hoverinfo="skip"))
+    fig.add_trace(go.Scatter(
+        x=f_obj, y=[o["mediana"] for o in objs], mode="markers+lines+text", text=[f"{o['mediana']:,}".replace(
+            ",", " ") for o in objs], textposition="top center", textfont=dict(color=MAGENTA, size=12),
+        line=dict(color=MAGENTA, width=2, dash="dot"), marker=dict(size=11, color=MAGENTA, symbol="diamond"),
+        name=t("Pronóstico del modelo (mediana)", "Model forecast (median)"), customdata=etiq,
+        hovertemplate="%{customdata}: %{y:,.0f}<extra></extra>"))
+    fig.add_vline(x=ini_2027, line=dict(color=TEXTO, width=1.5, dash="dot"))
+    fig.add_annotation(x=ini_2027, y=0.12, yref="paper", text=t("<b>empieza 2027</b>", "<b>2027 starts</b>"), showarrow=False,
+                       xanchor="left", yanchor="top", xshift=4, font=dict(color=TEXTO, size=13))
+    fig.add_annotation(x=reciente, y=1, yref="paper", text=t("aún se corrigen", "still being revised"),
+                       showarrow=False, xanchor="left", yanchor="top", font=dict(color=AMBAR, size=11))
+    fig.add_annotation(x=f_obj[0], y=0.92, yref="paper", text=t("pronóstico", "forecast"), showarrow=False,
+                       xanchor="left", yanchor="top", font=dict(color=MAGENTA, size=11))
+    tope = max(cas + [o["mediana"] for o in objs]) * 1.75
+    for f, o in zip(f_obj, objs, strict=True):
+        if o["p90_suma"] > tope:
+            fig.add_annotation(x=f, y=tope, text=f"↑ {o['p90_suma']:,}".replace(",", " "), showarrow=False,
+                               yanchor="top", font=dict(color=MAGENTA, size=10))
+    fig.add_annotation(x=fechas[-1] + pd.Timedelta(weeks=1.5), y=0.04, yref="paper",
+                       text=t("sem. 49-50<br>sin publicar", "wk 49-50<br>not published"), showarrow=False,
+                       font=dict(color=TENUE, size=10))
+    nombres = MESES if not IDIOMA["en"] else MONTHS
+    ticks = [(f, s, 2026) for f, s in zip(fechas, sem, strict=True) if s % 2 == 0]
+    ticks += [(f, int(o["objetivo"][-2:]), int(o["objetivo"][:4])) for f, o in zip(f_obj, objs, strict=True)]
+    texto_ticks, mes_previo = [], None
+    for f, s, a in ticks:
+        mes = (a, f.month)
+        etiqueta = f"{s}"
+        if mes != mes_previo:
+            etiqueta += f"<br><b>{nombres[f.month - 1]}{' ' + str(f.year) if f.month == 1 or mes_previo is None else ''}</b>"
+            mes_previo = mes
+        texto_ticks.append(etiqueta)
+    fig.update_xaxes(range=[fechas[0] - pd.Timedelta(days=4), fin], tickvals=[f for f, _, _ in ticks],
+                     ticktext=texto_ticks, tickfont=dict(size=12), tickangle=0,
+                     title=t("Semana epidemiológica y mes", "Epidemiological week and month"))
+    fig.update_yaxes(title=t("Casos por semana, 18 departamentos", "Cases per week, 18 departments"),
+                     range=[0, tope], tickformat=",d")
+    if not IDIOMA["en"]:
+        fig.update_layout(separators=", ")
+    st.plotly_chart(estilo(fig, t(f"Pronóstico nacional para el inicio de 2027, hecho con datos hasta la semana "
+                                  f"{x['informe_visible'][-2:]} de 2026",
+                                  f"National forecast for early 2027, made with data up to week "
+                                  f"{x['informe_visible'][-2:]} of 2026"), 470,
+                           nota=t("Pronóstico experimental registrado para evaluar el método · no es una alerta "
+                                  "ni una proyección oficial",
+                                  "Experimental forecast registered to test the method · not an alert or an "
+                                  "official projection")).update_layout(
+                        legend=dict(y=-0.32), margin=dict(b=40)), use_container_width=True)
+    st.markdown('<div class="nota">' + t(
+        f"Suma de los {x['departamentos']} departamentos con pronóstico (casi todos los casos del país). Las "
+        "semanas 49 y 50 todavía no estaban publicadas. El rombo es la mediana del modelo; la banda suma los "
+        "intervalos del 80 % de cada departamento y por eso es más ancha que un intervalo nacional. En la "
+        "validación 2015-2025 el modelo no se distinguió claramente de la persistencia: este pronóstico se "
+        "registra para comprobar eso hacia adelante, no para anticipar la epidemia.",
+        f"Sum of the {x['departamentos']} departments with a forecast (almost all of the country's cases). Weeks "
+        "49 and 50 were not yet published. The diamond is the model median; the band adds up each department's "
+        "80 % interval and is therefore wider than a national interval. In the 2015-2025 validation the model was "
+        "not clearly distinguishable from persistence: this forecast is registered to check that going forward, "
+        "not to anticipate the epidemic.") + '</div>', unsafe_allow_html=True)
+    st.write("")
 
 
 def vista_serie(tb: pd.DataFrame, r: dict) -> None:
