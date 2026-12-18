@@ -6,11 +6,10 @@ Lo usa la CI después de `reproducir.py --sin-crudo` para comprobar que un clon 
 mismas cifras. LightGBM y las sumas en coma flotante pueden variar en los últimos dígitos entre sistemas,
 por eso se tolera una diferencia relativa (por defecto 1e-6). Los tiempos de ejecución se ignoran.
 
-Con --entre-plataformas (Linux frente a las cifras publicadas, calculadas en Windows) se usan tolerancias
-absolutas: LightGBM y los redondeos en los bordes de los intervalos cambian algo los resultados entre
-sistemas. Se toleran 0,02 en WIS y coberturas, 0,05 en coberturas por departamento y en valores p, y se
-toleran ±1 en los conteos de departamentos peores que la persistencia y 0,15 en sus
-razones en número de casos, y se omiten el histograma PIT y el estadístico de Diebold-Mariano.
+Con --entre-plataformas (Linux frente a las cifras publicadas, calculadas en Windows) se usan las
+tolerancias absolutas de TOLERANCIAS, que el README declara y una prueba mantiene iguales: LightGBM y los
+redondeos en los bordes de los intervalos cambian algo los resultados entre sistemas. Se omiten el
+histograma PIT y el estadístico de Diebold-Mariano.
 """
 from __future__ import annotations
 
@@ -26,16 +25,26 @@ IGNORAR = {"segundos", "ejecutada"}
 OMITIR_PLATAFORMA = ("pit_histograma", "diebold_mariano")
 
 
+# Diferencias máximas aceptadas entre Windows y Linux (observadas en un clon limpio de Ubuntu: 0,040 en WIS
+# relativo por departamento, 0,032 en cobertura por departamento, 0,028 en p, 1 en conteos, 0,11 en casos).
+TOLERANCIAS = {
+    "general": 0.015,                   # WIS relativo y coberturas agregadas
+    "por_departamento": 0.05,           # WIS relativo y cobertura de cada departamento
+    "permutacion_p": 0.04,
+    "departamentos_peores": 1,          # un departamento con razón cercana a 1 puede cambiar de lado
+    "por_departamento_casos": 0.15,     # en número de casos, las semanas grandes amplifican las diferencias
+}
+
+
 def tolerancia_plataforma(ruta: str) -> float | None:
     if any(k in ruta for k in OMITIR_PLATAFORMA):
         return None
-    if "departamentos_peores" in ruta:
-        return 1          # un departamento con razón cercana a 1 puede cambiar de lado
-    if "por_departamento_casos" in ruta:
-        return 0.15       # en número de casos, las semanas grandes amplifican las diferencias
-    if "permutacion_p" in ruta or "por_departamento" in ruta:
-        return 0.05
-    return 0.02
+    for clave in ("departamentos_peores", "por_departamento_casos", "permutacion_p", "por_departamento"):
+        if clave in ruta:
+            return TOLERANCIAS[clave]
+    return TOLERANCIAS["general"]
+
+
 REPORTES = ["lineas_base", "modelo", "evaluacion_v04", "sensibilidad", "auditoria"]
 
 

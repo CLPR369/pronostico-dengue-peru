@@ -245,9 +245,24 @@
     "MOQUEGUA",
     "PUNO"
   ],
+  "casos_2010_2022_sin_datos_suficientes": {
+    "APURIMAC": 0,
+    "AREQUIPA": 7,
+    "CALLAO": 26,
+    "MOQUEGUA": 1,
+    "PUNO": 179
+  },
+  "criterio_senal": "al menos 500 casos y casos en al menos 8 años entre 2010 y 2022",
+  "prerregistro": {
+    "commit": "8852a79dfd6f32bb5f5dff3d1159cc56bd64d4fd",
+    "fecha": "2026-12-17 22:55 (hora de Lima, UTC-5)",
+    "huella": "03886d28e8a2985f7299aa378b0284acd28003ec187337cbb501bfc906f87490"
+  },
+  "tabla_sha256": "f202253cd0e30d904785387fa3bd00ce5b4ae19d3640af507ad7a85cef3a19a8",
   "datos": {
     "fuente": "CDC Perú, MINSA. Vigilancia Epidemiológica de dengue. Plataforma Nacional de Datos Abiertos. Licencia ODC-BY.",
     "version_portal": "2026-10-21",
-    "descarga": "2026-12-16"
+    "descarga": "2026-12-16",
+    "sha256": "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba"
   }
 }

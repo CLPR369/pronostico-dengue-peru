@@ -1,6 +1,6 @@
 [project]
 name = "pronostico-dengue-peru"
-version = "0.5.0"
+version = "0.9.0"
 description = "Pronóstico semanal de dengue por departamento en el Perú, con validación retrospectiva frente a líneas base"
 requires-python = "==3.11.*"
 dependencies = [
@@ -24,6 +24,7 @@ select = ["E", "F", "I", "UP", "B"]
 ignore = ["E402"]
 [tool.ruff.lint.per-file-ignores]
 "scripts/auditar.py" = ["E501"]  # plantilla Markdown de docs/DATOS.md
+"app/app.py" = ["E501"]  # textos del panel
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

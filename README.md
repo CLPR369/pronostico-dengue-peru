@@ -2,7 +2,9 @@
 
 > **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** No es un producto oficial del Ministerio de Salud.
 
-**Estado: v0.5.0 (verificación).** Falta el panel interactivo.
+**Estado: v0.9.0 (panel).** Falta la publicación.
+
+**In English.** Can a machine-learning model forecast reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week? A retrospective validation (every week of 2015-2025 re-simulated with the data available at the time, model and failure criterion committed before looking at 2023-2025) says: **not clearly**. In the pre-registered 2025 test the model's relative WIS was 0.93 on the log scale but 1.13 (worse) in number of cases. Academic project; not for outbreak, alert or resource-allocation decisions. The [interactive panel](#panel) is in English; the rest of this README is in Spanish.
 
 ¿Puede un modelo de aprendizaje automático pronosticar mejor que una regla simple los casos de dengue que se notificarán en las próximas 1 a 4 semanas en 18 departamentos del Perú? Este proyecto responde con una validación retrospectiva: cada semana de 2015 a 2025 se simula usando solo los datos que habrían estado disponibles en ese momento. El modelo, el criterio de fallo y una huella del código se fijaron en un commit **antes** de mirar 2023-2025 ([docs/PRERREGISTRO.md](docs/PRERREGISTRO.md)).
 
@@ -88,6 +90,22 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 - Durante la auditoría se vieron los totales semanales nacionales de 2025; ningún método se evaluó en ese año antes de la prueba final.
 - Cada cifra de este README sale de `reports/*.json` y está en [docs/CIFRAS.md](docs/CIFRAS.md); una prueba falla si no coinciden.
 
+## Panel
+
+Panel en Streamlit (en inglés) con tres vistas: la evaluación (se abre en ella), los pronósticos por departamento y el método. Solo lee la tabla liviana `data/panel/pronosticos.parquet` (1,6 MB, esquema versionado en `src/dengue/esquema.py`) y `data/panel/resumen.json`; no carga el modelo ni recalcula nada. Los avisos (retrospectivo, cobertura real del IC, semanas finales provisionales, calibración baja en Ica y Ayacucho) van dentro de los gráficos. Las pruebas comprueban que el panel arranca con la tabla real, que el descargo aparece en las tres vistas, que no hay palabras, colores ni columnas prohibidas y que el contraste de los textos cumple WCAG AA.
+
+![Panel: evaluación](reports/figures/panel_evaluacion.png)
+
+![Panel: pronósticos de Piura](reports/figures/panel_serie.png)
+
+```bash
+uv run --with-requirements app/requirements.txt streamlit run app/app.py
+uv run --with-requirements app/requirements.txt pytest tests/test_panel_app.py
+uv run --with-requirements app/requirements.txt --with playwright python scripts/capturas.py   # rehace las capturas con el Chrome o Edge instalado
+```
+
+Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes, sin LightGBM), para que arranque rápido y no cambien la huella del prerregistro.
+
 ## Hoja de ruta
 
 | Versión | Contenido | Estado |
@@ -97,7 +115,7 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 | v0.3.0 | Modelo con semanas previas e índices de El Niño, con intervalos | listo |
 | v0.4.0 | Calibración, retraso, prueba de estrés 2023-2024 y prueba final 2025 | listo |
 | v0.5.0 | Verificación: reproducción en Linux, supresión complementaria, tabla para el panel | listo |
-| v0.9.0 | Panel interactivo | pendiente |
+| v0.9.0 | Panel interactivo | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir
@@ -110,7 +128,7 @@ uv run python scripts/reproducir.py --descargar   # descarga el CSV (~118 MB), v
 uv run python scripts/reproducir.py --sin-crudo   # sin descargar: evalúa desde la tabla incluida en el repo
 ```
 
-En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la reproducción da cifras idénticas. En Linux, LightGBM y el redondeo en los bordes de los intervalos producen diferencias pequeñas: hasta 0,01 en el WIS relativo y 0,03 en los valores p, sin cambiar ninguna conclusión. La CI rehace todo en un clon limpio de Linux y comprueba que las diferencias queden dentro de esas tolerancias ([scripts/comparar_reportes.py](scripts/comparar_reportes.py)). Las pruebas de estrés y final no se vuelven a ejecutar: sus resultados están en `reports/prueba_estres.json` y `reports/prueba_final.json`, ligados al commit en que se corrieron.
+En la misma plataforma (Windows, donde se calcularon las cifras publicadas) la reproducción da cifras idénticas. En Linux, LightGBM y el redondeo en los bordes de los intervalos producen diferencias pequeñas, sin cambiar ninguna conclusión. La CI rehace todo en un clon limpio de Linux y falla si alguna diferencia supera estas tolerancias: 0,015 en el WIS relativo y las coberturas agregadas, 0,05 por departamento, 0,04 en los valores p, 1 en los conteos de departamentos y 0,15 en las razones por departamento en número de casos ([scripts/comparar_reportes.py](scripts/comparar_reportes.py)). Las pruebas de estrés y final no se vuelven a ejecutar: sus resultados están en `reports/prueba_estres.json` y `reports/prueba_final.json`, ligados al commit en que se corrieron.
 
 ## Datos
 

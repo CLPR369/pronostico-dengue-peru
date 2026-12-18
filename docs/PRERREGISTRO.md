@@ -1,6 +1,6 @@
 # Prerregistro de las pruebas de estrés (2023-2024) y final (2025)
 
-Escrito el 2026-12-18, después de la v0.3.0 y **antes** de pronosticar cualquier semana de 2023, 2024 o 2025. Completa `docs/DECISIONES.md` y `docs/CONTRATO.md`.
+Escrito el 2026-12-18 (fecha UTC; en hora de Lima, 17 de diciembre a las 22:55, que es la fecha del commit `8852a79`), después de la v0.3.0 y **antes** de pronosticar cualquier semana de 2023, 2024 o 2025. Completa `docs/DECISIONES.md` y `docs/CONTRATO.md`.
 
 ## Modelo congelado
 

@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.9.0 (diciembre de 2026): panel
+
+- Panel en Streamlit (`app/app.py`, en inglés, titular y descargo también en español) con tres vistas: evaluación (pantalla de inicio), pronósticos por departamento y método. Solo lee `data/panel`; no carga el modelo.
+- Avisos dentro de los gráficos: retrospectivo, cobertura real ≈84 % del IC nominal 95 %, últimas 8 semanas de 2025 provisionales, calibración baja en Ica y Ayacucho, departamentos no pronosticados con su motivo y la nota de que el error por departamento no evalúa a las oficinas regionales de salud.
+- Método: prerregistro con su commit, fecha y huella, y la aclaración de que la fecha es autodeclarada; la regla 1-4 es propia; diferencias entre plataformas; huellas de los datos y de la tabla.
+- Pruebas del panel: arranque con la tabla real, descargo en las tres vistas, palabras, colores y columnas prohibidas, contraste WCAG AA, dependencias sin LightGBM. La CI las corre en un trabajo aparte.
+- Dependencias del panel aparte (`app/requirements.txt`, con hashes) para no cambiar la huella del prerregistro.
+- Capturas generadas por script (`scripts/capturas.py`).
+- Tolerancias entre plataformas como contrato: la CI falla si una diferencia supera lo que declara el README (prueba que los mantiene iguales).
+- Resumen en inglés al inicio del README.
+
 ## 0.5.0 (diciembre de 2026): verificación
 
 - README: aviso de casos notificados y de uso no operativo en la primera línea; resultado prerregistrado con el 1,13 en número de casos junto al 0,93; conclusión "no supera claramente a la persistencia"; criterio de fallo declarado permisivo; advertencia de calibración baja en Ica y Ayacucho. Una prueba exige estos textos.

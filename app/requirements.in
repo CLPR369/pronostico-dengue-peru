@@ -1,0 +1,7 @@
+# Dependencias del panel, sin LightGBM. Versiones de pandas, numpy y pyarrow iguales a uv.lock.
+# Regenerar: uv pip compile app/requirements.in --generate-hashes --python-version 3.11 --universal -o app/requirements.txt
+streamlit
+plotly
+pandas==3.1.2
+numpy==2.4.6
+pyarrow==26.0.1

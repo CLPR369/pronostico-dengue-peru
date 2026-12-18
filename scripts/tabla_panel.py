@@ -1,6 +1,7 @@
 """Genera la tabla liviana del panel: data/panel/pronosticos.parquet y data/panel/resumen.json.
 
-    uv run python scripts/tabla_panel.py
+    uv run python scripts/tabla_panel.py                  # pronósticos y resumen (unos minutos)
+    uv run python scripts/tabla_panel.py --solo-resumen   # solo resumen.json, a partir de la tabla existente
 
 Regenera los pronósticos de los tres periodos con el código congelado y comprueba que el WIS coincide con
 los resultados guardados (no es una nueva evaluación). Guarda, por departamento, semana objetivo, horizonte
@@ -8,6 +9,8 @@ y método, el valor observado y los cuantiles 10, 25, 50, 75 y 90 %. El panel so
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -26,6 +29,14 @@ GUARDADOS = {"desarrollo": ("evaluacion_v04", "central"), "estres": ("prueba_est
              "final": ("prueba_final", "resultado")}
 COBERTURA_BAJA = 0.70
 NOMBRE_METODO = {informe.PRINCIPAL: "modelo", informe.REF: "persistencia"}
+COMMIT_PRERREGISTRO = "8852a79dfd6f32bb5f5dff3d1159cc56bd64d4fd"
+FECHA_PRERREGISTRO = "2026-12-17 22:55 (hora de Lima, UTC-5)"
+SHA_DATOS = "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba"
+ANIOS_SENAL = (2010, 2022)
+
+
+def sha256(ruta: Path) -> str:
+    return hashlib.sha256(ruta.read_bytes()).hexdigest()
 
 
 def leer(nombre: str) -> dict:
@@ -84,9 +95,11 @@ def resumen() -> dict:
             "cobertura80_por_horizonte": m["cobertura80_por_horizonte"],
         }
     cob_dev = v4["central"]["metodos"][informe.PRINCIPAL]["cobertura80_por_departamento"]
-    todos = set(pd.read_parquet(RAIZ / "data/processed/panel_departamento_semana.parquet",
-                                columns=["departamento"])["departamento"])
-    sin_senal = sorted(todos - set(arnes.DEPARTAMENTOS))
+    pub = pd.read_parquet(RAIZ / "data/processed/panel_departamento_semana.parquet",
+                          columns=["departamento", "ano", "casos"])
+    sin_senal = sorted(set(pub["departamento"]) - set(arnes.DEPARTAMENTOS))
+    ventana = pub[pub["ano"].between(*ANIOS_SENAL) & pub["departamento"].isin(sin_senal)]
+    casos_sin_senal = {d: int(n) for d, n in ventana.groupby("departamento")["casos"].sum().items()}
     return {
         "version_esquema": esquema.VERSION,
         "commit_estres": es["commit"], "commit_final": fi["commit"],
@@ -95,13 +108,28 @@ def resumen() -> dict:
         "calibracion_baja": sorted(d for d, c in cob_dev.items() if c < COBERTURA_BAJA),
         "umbral_calibracion_baja": COBERTURA_BAJA,
         "sin_datos_suficientes": sin_senal,
+        "casos_2010_2022_sin_datos_suficientes": casos_sin_senal,
+        "criterio_senal": "al menos 500 casos y casos en al menos 8 años entre 2010 y 2022",
+        "prerregistro": {"commit": COMMIT_PRERREGISTRO, "fecha": FECHA_PRERREGISTRO,
+                         "huella": huella_registrada(normalizada=False)},
+        "tabla_sha256": sha256(SALIDA / "pronosticos.parquet"),
         "datos": {"fuente": "CDC Perú, MINSA. Vigilancia Epidemiológica de dengue. Plataforma Nacional de "
                             "Datos Abiertos. Licencia ODC-BY.",
-                  "version_portal": "2026-10-21", "descarga": "2026-12-16"},
+                  "version_portal": "2026-10-21", "descarga": "2026-12-16", "sha256": SHA_DATOS},
     }
 
 
+def escribir_resumen() -> None:
+    (SALIDA / "resumen.json").write_text(json.dumps(resumen(), ensure_ascii=False, indent=2) + "\n",
+                                         encoding="utf-8")
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--solo-resumen", action="store_true")
+    if ap.parse_args().solo_resumen:
+        escribir_resumen()
+        return
     assert huella() == huella_registrada(), "el código cambió desde el prerregistro"
     panel = pd.read_parquet(RAIZ / "data/processed/panel_departamento_semana.parquet")
     ind = enso.indices(enso.leer_sst(RAIZ / "data/external/ersst.v5.el_nino.sst.dat"))
@@ -120,8 +148,7 @@ def main() -> None:
     esquema.validar(tabla)
     SALIDA.mkdir(parents=True, exist_ok=True)
     tabla.to_parquet(SALIDA / "pronosticos.parquet", index=False, compression="zstd")
-    (SALIDA / "resumen.json").write_text(json.dumps(resumen(), ensure_ascii=False, indent=2),
-                                         encoding="utf-8")
+    escribir_resumen()
     mb = (SALIDA / "pronosticos.parquet").stat().st_size / 1e6
     print(f"{len(tabla)} filas, {mb:.2f} MB")
 

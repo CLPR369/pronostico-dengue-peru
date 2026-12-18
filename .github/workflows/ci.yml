@@ -14,6 +14,17 @@ jobs:
           uv export --format requirements-txt --extra dev --no-emit-project --quiet -o requirements.txt
           git diff --exit-code requirements.txt
 
+  panel:
+    # El panel con sus propias dependencias (app/requirements.txt, sin LightGBM).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --extra dev
+      - run: uv run --with-requirements app/requirements.txt pytest -q tests/test_panel_app.py
+        env:
+          PANEL_REQUERIDO: "1"
+
   reproduccion:
     # Clon limpio en Linux: rehace líneas base, modelo, diagnósticos, sensibilidad y la tabla del panel desde
     # la tabla del repo y compara las cifras con las publicadas (calculadas en Windows). LightGBM no es

@@ -1,0 +1,106 @@
+"""El panel arranca con la tabla real, muestra las tres vistas y no contiene lo que no debe mostrar.
+
+Necesita las dependencias del panel (app/requirements.txt), que no están en uv.lock:
+
+    uv run --with-requirements app/requirements.txt pytest tests/test_panel_app.py
+
+Con PANEL_REQUERIDO=1 (en la CI) la prueba falla en vez de omitirse si falta Streamlit.
+"""
+import json
+import os
+import re
+from pathlib import Path
+
+import pytest
+
+from dengue import paleta
+
+if os.environ.get("PANEL_REQUERIDO") != "1":
+    pytest.importorskip("streamlit")
+from streamlit.testing.v1 import AppTest
+
+RAIZ = Path(__file__).resolve().parents[1]
+APP = RAIZ / "app/app.py"
+RESUMEN = json.loads((RAIZ / "data/panel/resumen.json").read_text(encoding="utf-8"))
+PROHIBIDO = re.compile(r"riesgo|\brisks?\b|ranking|semáforo|traffic.light|\bbest\b|\bworst\b", re.I)
+COLORES_PROHIBIDOS = re.compile(r"#(?:ff0000|f00|00ff00|0f0|ef4444|dc2626|22c55e|16a34a|34d399|fb7185)\b|"
+                                r"['\"](?:red|green)['\"]", re.I)
+COLUMNAS_SUPRIMIDAS = ("con_signos", "graves", "probables", "pct_")
+
+
+def texto(at: AppTest) -> str:
+    partes = [str(e.value) for tipo in ("markdown", "title", "subheader", "info", "warning", "caption")
+              for e in getattr(at, tipo)]
+    partes += [e.label for e in at.radio] + [e.label for e in at.selectbox]
+    return "\n".join(partes)
+
+
+def correr(vista: str | None = None, **elegir) -> AppTest:
+    at = AppTest.from_file(str(APP), default_timeout=60)
+    if vista:
+        at.query_params["vista"] = vista
+    at.run()
+    for clave, valor in elegir.items():
+        at.selectbox(key=clave).select(valor)
+    if elegir:
+        at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+@pytest.fixture(scope="module")
+def vistas():
+    return {"evaluacion": correr(), "serie": correr("serie"), "metodo": correr("metodo"),
+            "serie_baja": correr("serie", dep="ICA", periodo="desarrollo")}
+
+
+def test_abre_en_la_evaluacion_con_el_descargo(vistas):
+    t = texto(vistas["evaluacion"])
+    assert "did not clearly beat persistence" in t
+    assert "not for outbreak, alert or resource-allocation decisions" in t
+    assert "no sirve para decisiones de brote" in t
+    fi = RESUMEN["periodos"]["final"]
+    assert f"{fi['wis_relativo'][0]:.2f}" in t and f"{fi['wis_relativo_casos']:.2f}" in t
+    assert f"≈{RESUMEN['cobertura_real_ic_bootstrap']:.0%}" in t
+
+
+def test_descargo_en_todas_las_vistas(vistas):
+    for at in vistas.values():
+        assert "not for outbreak" in texto(at)
+
+
+def test_serie_avisa_calibracion_baja_y_departamentos_sin_datos(vistas):
+    t = texto(vistas["serie_baja"])
+    assert "Low calibration in Ica" in t
+    for d in ("Apurímac", "Arequipa", "Callao", "Moquegua", "Puno"):
+        assert d in t
+    assert "Low calibration" not in "\n".join(str(w.value) for w in vistas["serie"].warning)
+
+
+def test_metodo_declara_prerregistro_y_privacidad(vistas):
+    t = texto(vistas["metodo"])
+    assert RESUMEN["prerregistro"]["commit"][:7] in t
+    assert "self-declared" in t and "project's own, not an official rule" in t
+    assert RESUMEN["tabla_sha256"][:12] in t
+
+
+def test_sin_palabras_colores_ni_columnas_prohibidas(vistas):
+    fuente = APP.read_text(encoding="utf-8") + (RAIZ / "src/dengue/paleta.py").read_text(encoding="utf-8")
+    for nombre, at in vistas.items():
+        t = texto(at)
+        assert not PROHIBIDO.search(t), (nombre, PROHIBIDO.search(t))
+        for c in COLUMNAS_SUPRIMIDAS:
+            assert c not in t, (nombre, c)
+    assert not PROHIBIDO.search(fuente)
+    assert not COLORES_PROHIBIDOS.search(fuente)
+    assert not re.search(r"^\s*(import|from)\s+(lightgbm|dengue\.(modelo|arnes|informe))", fuente, re.M)
+
+
+def test_contraste_wcag():
+    for texto_c, fondo in paleta.PARES_TEXTO:
+        assert paleta.contraste(texto_c, fondo) >= 4.5, (texto_c, fondo)
+
+
+def test_dependencias_del_panel_sin_lightgbm():
+    req = (RAIZ / "app/requirements.txt").read_text(encoding="utf-8").lower()
+    assert "lightgbm" not in req and "--hash=sha256:" in req
