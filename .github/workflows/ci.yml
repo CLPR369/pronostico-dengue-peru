@@ -9,3 +9,19 @@ jobs:
       - run: uv sync --locked --extra dev
       - run: uv run ruff check .
       - run: uv run pytest -q
+      - name: requirements.txt al día con uv.lock
+        run: |
+          uv export --format requirements-txt --extra dev --no-emit-project --quiet -o requirements.txt
+          git diff --exit-code requirements.txt
+
+  reproduccion:
+    # Clon limpio en Linux: rehace líneas base, modelo, diagnósticos y sensibilidad desde la tabla del repo
+    # y compara las cifras con las del commit, con tolerancia relativa de 1e-6.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --extra dev
+      - run: uv run python scripts/reproducir.py --sin-crudo
+      - run: uv run python scripts/comparar_reportes.py --ref HEAD
