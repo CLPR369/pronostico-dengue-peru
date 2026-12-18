@@ -254,10 +254,11 @@ def vista_evaluacion(r: dict) -> None:
     st.markdown('<div class="nota">' + t(
         f"Calibración baja del modelo (cobertura menor que {umbral} en 2015-2022): {lista}. Ahí los intervalos "
         "del modelo son poco fiables; la causa no se estudió. El error y la cobertura por departamento describen "
-        "al modelo y a los datos notificados, no el trabajo de las oficinas regionales de salud.",
+        "al modelo y a los datos notificados, no el trabajo de las oficinas regionales de salud, y no sirven para "
+        "comparar departamentos entre sí.",
         f"Low model calibration (coverage below {umbral} in 2015-2022): {lista}. The model's intervals there are "
         "unreliable; the cause was not studied. Errors and coverage by department describe the model and the "
-        "reported data, not the work of regional health offices.") + '</div>', unsafe_allow_html=True)
+        "reported data, not the work of regional health offices, and do not rank departments against each other.") + '</div>', unsafe_allow_html=True)
 
 
 def vista_serie(tb: pd.DataFrame, r: dict) -> None:

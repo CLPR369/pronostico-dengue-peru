@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.9.4 (diciembre de 2026): últimos ajustes antes de publicar
+
+- El historial se consolidó antes de publicar para proteger celdas pequeñas (detalle en `docs/PRERREGISTRO.md`); el repositorio público nunca contuvo los valores retirados.
+- El tag v0.9.3 apunta a un commit cuyo único fallo en la CI fue una línea demasiado larga en `scripts/capturas.py`, sin cambio funcional; se corrigió en el commit siguiente y el tag no se movió.
+- El README y el panel dicen que el error por departamento no sirve para comparar departamentos; el README aclara la convención decimal.
+- La CI corre `pip-audit` sobre las dependencias cada semana.
+
 ## 0.9.3 (diciembre de 2026): panel en español
 
 - El panel se abre en español y tiene un selector para verlo en inglés (`?lang=en`); el descargo y el titular siguen en los dos idiomas.

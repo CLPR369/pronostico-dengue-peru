@@ -1,6 +1,6 @@
 [project]
 name = "pronostico-dengue-peru"
-version = "0.9.3"
+version = "0.9.4"
 description = "Pronóstico semanal de dengue por departamento en el Perú, con validación retrospectiva frente a líneas base"
 requires-python = "==3.11.*"
 dependencies = [

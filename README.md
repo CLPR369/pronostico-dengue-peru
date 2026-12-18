@@ -2,7 +2,7 @@
 
 > **Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni asignación de recursos.** Proyecto independiente: no está afiliado al Ministerio de Salud ni al CDC Perú y no es una fuente oficial.
 
-**Estado: v0.9.3.** Falta la publicación.
+**Estado: v0.9.4.** Falta la publicación.
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
@@ -49,7 +49,7 @@ Los intervalos se obtienen remuestreando bloques de 13 semanas. Una simulación 
 - Que sirva para alerta temprana o para asignar recursos: no se evaluó en uso real y la detección de semanas altas fue igual a la de la persistencia.
 - Que El Niño no influya en el dengue: solo se probó que no mejora el pronóstico a 1-4 semanas.
 - Que los resultados valgan con el retraso real: el retraso es simulado y se evaluó contra datos ya corregidos por el portal.
-- Que el error de un departamento refleje el trabajo de su oficina regional de salud.
+- Que el error de un departamento refleje el trabajo de su oficina regional de salud, ni que los departamentos puedan compararse entre sí por su error.
 
 ## Lo que mostró la evaluación
 
@@ -104,7 +104,7 @@ Todo se fijó antes de ver los resultados que decide: qué se pronostica, cómo 
 - Métrica: WIS (puntuación de intervalos ponderada, 23 cuantiles) en escala logarítmica, relativo a la persistencia, con la media geométrica entre departamentos. Como secundaria, el WIS en número de casos.
 - Validación: origen móvil semanal y reentrenamiento anual, sin datos futuros (hay pruebas automáticas que lo verifican).
 - Durante la auditoría se vieron los totales semanales nacionales de 2025; ningún método se evaluó en ese año antes de la prueba final.
-- Cada cifra de este README sale de `reports/*.json` y está en [docs/CIFRAS.md](docs/CIFRAS.md); una prueba falla si no coinciden.
+- Las cifras usan coma decimal en este README y punto en el panel. Cada cifra de este README sale de `reports/*.json` y está en [docs/CIFRAS.md](docs/CIFRAS.md); una prueba falla si no coinciden.
 
 ## Panel
 
@@ -136,6 +136,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.9.0 | Panel interactivo | listo |
 | v0.9.2 | Revisión antes de publicar: historial sin valores deducibles, textos de lo que no se puede concluir | listo |
 | v0.9.3 | Panel en español con opción en inglés | listo |
+| v0.9.4 | Ajustes finales antes de publicar y auditoría semanal de dependencias | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir

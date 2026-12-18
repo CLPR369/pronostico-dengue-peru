@@ -1,5 +1,9 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1"   # lunes: auditoría de dependencias
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -37,3 +41,11 @@ jobs:
       - run: uv sync --locked --extra dev
       - run: uv run python scripts/reproducir.py --sin-crudo --solo-calculo
       - run: uv run python scripts/comparar_reportes.py --ref HEAD --entre-plataformas
+
+  auditoria:
+    # Vulnerabilidades conocidas en las dependencias fijadas (proyecto y panel).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uvx pip-audit==2.9.0 --strict -r requirements.txt -r app/requirements.txt --require-hashes --disable-pip
