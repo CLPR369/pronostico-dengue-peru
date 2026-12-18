@@ -9,7 +9,8 @@ por eso se tolera una diferencia relativa (por defecto 1e-6). Los tiempos de eje
 Con --entre-plataformas (Linux frente a las cifras publicadas, calculadas en Windows) se usan tolerancias
 absolutas: LightGBM y los redondeos en los bordes de los intervalos cambian algo los resultados entre
 sistemas. Se toleran 0,02 en WIS y coberturas, 0,05 en coberturas por departamento y en valores p, y se
-omiten el histograma PIT y el estadístico de Diebold-Mariano.
+toleran ±1 en los conteos de departamentos peores que la persistencia y 0,15 en sus
+razones en número de casos, y se omiten el histograma PIT y el estadístico de Diebold-Mariano.
 """
 from __future__ import annotations
 
@@ -28,6 +29,10 @@ OMITIR_PLATAFORMA = ("pit_histograma", "diebold_mariano")
 def tolerancia_plataforma(ruta: str) -> float | None:
     if any(k in ruta for k in OMITIR_PLATAFORMA):
         return None
+    if "departamentos_peores" in ruta:
+        return 1          # un departamento con razón cercana a 1 puede cambiar de lado
+    if "por_departamento_casos" in ruta:
+        return 0.15       # en número de casos, las semanas grandes amplifican las diferencias
     if "permutacion_p" in ruta or "por_departamento" in ruta:
         return 0.05
     return 0.02
