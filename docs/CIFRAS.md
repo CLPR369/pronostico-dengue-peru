@@ -56,3 +56,8 @@ Generado por `scripts/cifras.py` desde `reports/*.json`. `tests/test_cifras.py` 
 | Final, cobertura 80 % del modelo | 86 % | `reports/prueba_final.json` |
 | Final, modelo en escala natural | 1,13 | `reports/prueba_final.json` |
 | Final sin las 8 últimas semanas, modelo | 0,94 (0,83-0,98) | `reports/prueba_final.json` |
+| Estrés, modelo en número de casos | 0,93 | `reports/prueba_estres.json` |
+| Final, departamentos peores que la persistencia (log) | 6 de 18 | `reports/sensibilidad.json` |
+| Final, departamentos peores que la persistencia (casos) | 9 de 18 | `reports/sensibilidad.json` |
+| Final, errores en casos sumados | 0,96 | `reports/sensibilidad.json` |
+| Desarrollo, IC con bloques de 26 semanas | 0,98 (0,92-1,06) | `reports/sensibilidad.json` |

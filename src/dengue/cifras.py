@@ -35,6 +35,7 @@ def cifras() -> list[tuple[str, str, str]]:
     a, lb, mo = leer("auditoria"), leer("lineas_base"), leer("modelo")
     v4, es, fi = leer("evaluacion_v04"), leer("prueba_estres"), leer("prueba_final")
     esc = leer("prueba_estres_complemento")
+    se = leer("sensibilidad")
     dev = v4["central"]["metodos"]
     est = es["resultado"]["metodos"]
     fin = fi["resultado"]["metodos"]
@@ -111,4 +112,16 @@ def cifras() -> list[tuple[str, str, str]]:
          "prueba_final.json"),
         ("Final sin las 8 últimas semanas, modelo",
          ic(fi["sin_semanas_provisionales"]["metodos"][MODELO]["wis_relativo"]), "prueba_final.json"),
+        ("Estrés, modelo en número de casos", num(est[MODELO]["wis_relativo_escala_natural"]),
+         "prueba_estres.json"),
+        ("Final, departamentos peores que la persistencia (log)",
+         f"{se['final']['departamentos_peores_log']} de {se['final']['n_departamentos']}",
+         "sensibilidad.json"),
+        ("Final, departamentos peores que la persistencia (casos)",
+         f"{se['final']['departamentos_peores_casos']} de {se['final']['n_departamentos']}",
+         "sensibilidad.json"),
+        ("Final, errores en casos sumados", num(se["final"]["wis_relativo_casos_total"]),
+         "sensibilidad.json"),
+        ("Desarrollo, IC con bloques de 26 semanas", ic(se["desarrollo"]["ic_bloques"]["26"]),
+         "sensibilidad.json"),
     ]

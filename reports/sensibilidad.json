@@ -1,0 +1,190 @@
+{
+  "nota": "Exploratorio, calculado después de las pruebas con los mismos pronósticos.",
+  "desarrollo": {
+    "n_origenes": 414,
+    "departamentos_peores_log": 5,
+    "departamentos_peores_casos": 5,
+    "n_departamentos": 18,
+    "wis_relativo_casos_total": 0.9081099299048426,
+    "ic_bloques": {
+      "13": [
+        0.9754347641428501,
+        0.9239765161978092,
+        1.0400589505898505
+      ],
+      "26": [
+        0.9754347641428501,
+        0.9171330689730142,
+        1.057008301922248
+      ],
+      "52": [
+        0.9754347641428501,
+        0.9190399519055867,
+        1.0610748034344584
+      ]
+    },
+    "por_departamento_log": {
+      "AMAZONAS": 1.077,
+      "ANCASH": 0.951,
+      "AYACUCHO": 0.971,
+      "CAJAMARCA": 0.967,
+      "CUSCO": 0.99,
+      "HUANUCO": 1.011,
+      "ICA": 0.819,
+      "JUNIN": 0.991,
+      "LA LIBERTAD": 0.955,
+      "LAMBAYEQUE": 0.991,
+      "LIMA": 0.857,
+      "LORETO": 1.003,
+      "MADRE DE DIOS": 0.926,
+      "PASCO": 0.995,
+      "PIURA": 0.942,
+      "SAN MARTIN": 0.991,
+      "TUMBES": 1.057,
+      "UCAYALI": 1.107
+    },
+    "por_departamento_casos": {
+      "AMAZONAS": 1.098,
+      "ANCASH": 0.904,
+      "AYACUCHO": 0.976,
+      "CAJAMARCA": 0.989,
+      "CUSCO": 0.932,
+      "HUANUCO": 1.005,
+      "ICA": 0.822,
+      "JUNIN": 0.918,
+      "LA LIBERTAD": 0.851,
+      "LAMBAYEQUE": 0.877,
+      "LIMA": 0.836,
+      "LORETO": 1.074,
+      "MADRE DE DIOS": 0.908,
+      "PASCO": 0.996,
+      "PIURA": 0.823,
+      "SAN MARTIN": 0.936,
+      "TUMBES": 1.078,
+      "UCAYALI": 1.073
+    }
+  },
+  "estres": {
+    "n_origenes": 101,
+    "departamentos_peores_log": 3,
+    "departamentos_peores_casos": 7,
+    "n_departamentos": 18,
+    "wis_relativo_casos_total": 0.8359273742347881,
+    "ic_bloques": {
+      "13": [
+        0.8597642168722266,
+        0.7872752424201052,
+        0.9841339891655603
+      ],
+      "26": [
+        0.8597642168722266,
+        0.8077066059775397,
+        0.9913651875916524
+      ],
+      "52": [
+        0.8597642168722266,
+        0.8241510046010677,
+        0.9327086766000209
+      ]
+    },
+    "por_departamento_log": {
+      "AMAZONAS": 0.991,
+      "ANCASH": 1.085,
+      "AYACUCHO": 0.874,
+      "CAJAMARCA": 0.83,
+      "CUSCO": 0.791,
+      "HUANUCO": 1.056,
+      "ICA": 0.719,
+      "JUNIN": 0.814,
+      "LA LIBERTAD": 0.839,
+      "LAMBAYEQUE": 0.822,
+      "LIMA": 0.686,
+      "LORETO": 0.797,
+      "MADRE DE DIOS": 0.899,
+      "PASCO": 0.932,
+      "PIURA": 0.686,
+      "SAN MARTIN": 0.866,
+      "TUMBES": 0.877,
+      "UCAYALI": 1.048
+    },
+    "por_departamento_casos": {
+      "AMAZONAS": 1.099,
+      "ANCASH": 1.334,
+      "AYACUCHO": 1.119,
+      "CAJAMARCA": 0.875,
+      "CUSCO": 0.889,
+      "HUANUCO": 1.05,
+      "ICA": 0.891,
+      "JUNIN": 0.946,
+      "LA LIBERTAD": 1.112,
+      "LAMBAYEQUE": 0.911,
+      "LIMA": 0.62,
+      "LORETO": 0.797,
+      "MADRE DE DIOS": 0.882,
+      "PASCO": 1.002,
+      "PIURA": 0.735,
+      "SAN MARTIN": 0.864,
+      "TUMBES": 1.027,
+      "UCAYALI": 0.846
+    }
+  },
+  "final": {
+    "n_origenes": 50,
+    "departamentos_peores_log": 6,
+    "departamentos_peores_casos": 9,
+    "n_departamentos": 18,
+    "wis_relativo_casos_total": 0.9564376351153298,
+    "ic_bloques": {
+      "13": [
+        0.9300674533438288,
+        0.8396151576097427,
+        0.9787362125895506
+      ],
+      "26": [
+        0.9300674533438288,
+        0.8548987447964665,
+        0.9437658656644315
+      ]
+    },
+    "por_departamento_log": {
+      "AMAZONAS": 0.919,
+      "ANCASH": 1.93,
+      "AYACUCHO": 1.325,
+      "CAJAMARCA": 0.745,
+      "CUSCO": 0.753,
+      "HUANUCO": 0.893,
+      "ICA": 0.681,
+      "JUNIN": 0.904,
+      "LA LIBERTAD": 1.001,
+      "LAMBAYEQUE": 0.943,
+      "LIMA": 0.501,
+      "LORETO": 1.044,
+      "MADRE DE DIOS": 0.815,
+      "PASCO": 1.035,
+      "PIURA": 1.33,
+      "SAN MARTIN": 0.971,
+      "TUMBES": 0.898,
+      "UCAYALI": 0.775
+    },
+    "por_departamento_casos": {
+      "AMAZONAS": 0.906,
+      "ANCASH": 3.353,
+      "AYACUCHO": 1.637,
+      "CAJAMARCA": 0.796,
+      "CUSCO": 0.894,
+      "HUANUCO": 1.004,
+      "ICA": 0.656,
+      "JUNIN": 1.044,
+      "LA LIBERTAD": 1.819,
+      "LAMBAYEQUE": 1.335,
+      "LIMA": 0.627,
+      "LORETO": 0.973,
+      "MADRE DE DIOS": 0.825,
+      "PASCO": 1.107,
+      "PIURA": 2.971,
+      "SAN MARTIN": 0.912,
+      "TUMBES": 1.185,
+      "UCAYALI": 0.791
+    }
+  }
+}

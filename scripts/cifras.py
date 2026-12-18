@@ -50,7 +50,8 @@ def figura() -> None:
     ax.axvline(1, color=TENUE, ls="--", lw=1)
     ax.set_yticks(range(3), [p for p, _ in periodos])
     ax.invert_yaxis()
-    ax.set_xlabel("WIS relativo a la persistencia (menor es mejor; IC 95 % por bootstrap)")
+    ax.set_xlabel("WIS relativo a la persistencia (menor es mejor)\n"
+                  "IC bootstrap nominal 95 %, cobertura real ≈84 %")
     ax.set_title("El modelo frente a la persistencia en las tres evaluaciones")
     ax.legend(fontsize=8, loc="lower right")
     fig.tight_layout()

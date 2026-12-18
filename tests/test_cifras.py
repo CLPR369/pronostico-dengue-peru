@@ -27,3 +27,23 @@ def test_pruebas_unicas_ligadas_al_prerregistro():
         r = json.loads((RAIZ / f"reports/prueba_{nombre}.json").read_text(encoding="utf-8"))
         assert r["huella"] == huella_registrada(normalizada=False)
         assert len(r["commit"]) == 40
+
+
+TEXTOS_OBLIGATORIOS = [
+    "Casos de dengue *notificados* (no incidencia) por semana de inicio de síntomas; menos notificación "
+    "puede reflejar menos vigilancia. Proyecto académico: no sirve para decisiones de brote, alerta ni "
+    "asignación de recursos.",
+    "en número de casos, 1,13 (peor)",
+    "Conclusión: el modelo no supera claramente a la persistencia.",
+    "El criterio de fallo (>1,10) era permisivo: pasarlo no equivale a validar el modelo.",
+    "El retraso de notificación es un supuesto, no un dato observado.",
+    "Los demás contrastes son exploratorios y no tienen corrección por multiplicidad.",
+    "Ica (58 %) y Ayacucho (64 %): calibración baja; intervalos poco fiables.",
+]
+
+
+def test_readme_tiene_las_advertencias():
+    readme = (RAIZ / "README.md").read_text(encoding="utf-8")
+    faltan = [t for t in TEXTOS_OBLIGATORIOS if t not in readme]
+    assert not faltan, faltan
+    assert readme.index("0,93 (IC bootstrap") < readme.index("1,13 (peor)") < readme.index("![")

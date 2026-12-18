@@ -69,6 +69,7 @@ def main() -> None:
     correr("scripts/evaluar_lineas_base.py")
     correr("scripts/evaluar_modelo.py")
     correr("scripts/evaluar_v04.py")
+    correr("scripts/sensibilidad.py")
     correr("scripts/cifras.py")
     correr("-m", "pytest", "-q")
 
