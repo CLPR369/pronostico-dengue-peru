@@ -138,13 +138,19 @@ def tarjeta(col, etiqueta_sup: str, valor: str, etiqueta: str, color: str) -> No
                  f'<div class="etiqueta">{etiqueta}</div></div>', unsafe_allow_html=True)
 
 
+def huella_datos() -> str:
+    """Fecha de modificación de los datos del panel: si cambian, la caché se renueva sin reiniciar la app."""
+    return "|".join(str((PANEL / f).stat().st_mtime_ns) for f in ("pronosticos.parquet", "resumen.json",
+                                                                   "prospectivo.json"))
+
+
 @st.cache_resource
-def cargar_prospectivo() -> dict:
+def cargar_prospectivo(huella: str = "") -> dict:
     return json.loads((PANEL / "prospectivo.json").read_text(encoding="utf-8"))
 
 
 @st.cache_resource
-def cargar() -> tuple[pd.DataFrame, dict]:
+def cargar(huella: str = "") -> tuple[pd.DataFrame, dict]:
     tabla = pd.read_parquet(PANEL / "pronosticos.parquet")
     esquema.validar(tabla)
     resumen = json.loads((PANEL / "resumen.json").read_text(encoding="utf-8"))
@@ -685,7 +691,7 @@ Code: MIT. No logo or endorsement of any institution is implied.
 def main() -> None:
     st.set_page_config(page_title="Pronósticos de dengue · Perú", layout="wide")
     st.markdown(css(), unsafe_allow_html=True)
-    tabla, resumen = cargar()
+    tabla, resumen = cargar(huella_datos())
 
     _, c_idioma = st.columns([5, 1])
     pedido = st.query_params.get("lang", "es")
@@ -714,7 +720,7 @@ def main() -> None:
                      index=list(vistas()).index(pedida) if pedida in vistas() else 0, key="vista",
                      label_visibility="collapsed")
     if vista == "prospectivo":
-        vista_prospectivo(cargar_prospectivo(), resumen)
+        vista_prospectivo(cargar_prospectivo(huella_datos()), resumen)
     elif vista == "serie":
         st.markdown('<div class="nota" style="margin-bottom:0.8rem">' + t(
             "Elige un departamento. Los puntos blancos son los casos que hubo cada semana; la línea celeste es lo "
