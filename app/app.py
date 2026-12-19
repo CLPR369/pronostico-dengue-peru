@@ -138,6 +138,23 @@ def tarjeta(col, etiqueta_sup: str, valor: str, etiqueta: str, color: str) -> No
                  f'<div class="etiqueta">{etiqueta}</div></div>', unsafe_allow_html=True)
 
 
+def rango_historico(tb: pd.DataFrame) -> dict[int, tuple[float, float]]:
+    """Por horizonte, entre qué múltiplos de la cifra del modelo quedó el total nacional real en 8 de cada 10
+    semanas de 2015-2025 (suma de los departamentos, percentiles 10 y 90 de observado / mediana)."""
+    m = tb[tb["metodo"] == "modelo"]
+    out = {}
+    for h, g in m.groupby("horizonte"):
+        s = g.groupby(["anio_objetivo", "semana_objetivo"])[["observado", "q50"]].sum()
+        s = s[s["q50"] > 0]
+        q = (s["observado"] / s["q50"]).quantile([0.1, 0.9])
+        out[int(h)] = (float(q.iloc[0]), float(q.iloc[1]))
+    return out
+
+
+def redondo(v: float) -> str:
+    return f"{round(v, -2):,.0f}".replace(",", " ")
+
+
 def huella_datos() -> str:
     """Fecha de modificación de los datos del panel: si cambian, la caché se renueva sin reiniciar la app."""
     return "|".join(str((PANEL / f).stat().st_mtime_ns) for f in ("pronosticos.parquet", "resumen.json",
@@ -322,10 +339,15 @@ def vista_validacion(r: dict) -> None:
         vista_evaluacion_detalle(r)
 
 
-def vista_prospectivo(p: dict, r: dict) -> None:
+def vista_prospectivo(p: dict, r: dict, tb: pd.DataFrame) -> None:
     x = p["pronostico_nacional"][-1]
-    o1 = next(o for o in x["objetivos"] if o["objetivo"] == "2027-SE01")
-    redondo = lambda v: f"{round(v, -2):,.0f}".replace(",", " ")  # noqa: E731
+    j1 = next(j for j, o in enumerate(x["objetivos"]) if o["objetivo"] == "2027-SE01")
+    o1 = x["objetivos"][j1]
+    bajo, alto = rango_historico(tb)[j1 + 1]
+    obs = x["observado_18"]
+    k_max = max(range(len(obs["casos"])), key=obs["casos"].__getitem__)
+    f_max = INICIO_SE1_2026 + pd.Timedelta(weeks=obs["semanas"][k_max] - 1)
+    mes_max = (MESES if not IDIOMA["en"] else MONTHS)[f_max.month - 1]
     st.markdown('<div class="titular">' + t(
         "¿Cuántos casos de dengue habrá en el Perú al empezar 2027?",
         "How many dengue cases will Peru have as 2027 begins?") + '</div><div class="titular-es">' + t(
@@ -342,22 +364,26 @@ def vista_prospectivo(p: dict, r: dict) -> None:
     c1, c2, c3 = st.columns(3)
     tarjeta(c1, t("PRIMERA SEMANA DE 2027 (3 AL 9 DE ENERO)", "FIRST WEEK OF 2027 (3-9 JANUARY)"),
             f"~{redondo(o1['mediana'])}",
-            t(f"casos según el modelo. Si todo siguiera igual que la última semana conocida, serían "
-              f"~{redondo(o1['persistencia'])}.",
-              f"cases according to the model. If everything stayed as in the last known week, it would be "
-              f"~{redondo(o1['persistencia'])}."), MAGENTA)
-    tarjeta(c2, t("¿ACERTÓ?", "WAS IT RIGHT?"), t("Aún no se sabe", "Not known yet"),
+            t(f"casos según el modelo, aunque podría ser bastante menos o bastante más: en el pasado, en 8 de cada "
+              f"10 semanas la cifra real quedó entre ~{redondo(o1['mediana'] * bajo)} y "
+              f"~{redondo(o1['mediana'] * alto)}. Para comparar, la semana más alta de 2026 hasta ahora tuvo "
+              f"~{redondo(obs['casos'][k_max])} ({f_max.day} de {mes_max}).",
+              f"cases according to the model, though it could be quite a bit lower or higher: in the past, in 8 "
+              f"of 10 weeks the real figure landed between ~{redondo(o1['mediana'] * bajo)} and "
+              f"~{redondo(o1['mediana'] * alto)}. For comparison, the highest week of 2026 so far had "
+              f"~{redondo(obs['casos'][k_max])} ({mes_max} {f_max.day})."), MAGENTA)
+    tarjeta(c2, t("¿ACERTÓ?", "WAS IT RIGHT?"), t("Se sabrá en marzo", "Known in March"),
             t("Las cifras de cada semana se corrigen durante semanas. El pronóstico se compara con el informe del "
-              "CDC de marzo de 2027.",
-              "Each week's numbers keep being corrected for weeks. The forecast will be compared with the CDC "
-              "report of March 2027."), AMBAR)
+              "Ministerio de Salud (CDC-MINSA) de marzo de 2027.",
+              "Each week's numbers keep being corrected for weeks. The forecast will be compared with the Ministry "
+              "of Health (CDC Peru) report of March 2027."), TEXTO)
     tarjeta(c3, t("¿ES UN BUEN MODELO?", "IS IT A GOOD MODEL?"), t("Aún no lo demuestra", "Not proven yet"),
             t("Probado con 2015-2025, acertó casi igual que una regla simple: «la próxima semana habrá tantos "
               "casos como esta». Por eso se pone a prueba en 2027.",
               "Tested on 2015-2025, it did about as well as a simple rule: “next week will have as many cases "
-              "as this one”. That is why it is being tested in 2027."), CIAN)
+              "as this one”. That is why it is being tested in 2027."), TEXTO)
     st.write("")
-    grafico_pronostico(p)
+    grafico_pronostico(p, tb)
     with st.expander(t("Detalle técnico: resultado 2015-2025, cómo cambian los informes y cómo se juzga",
                        "Technical detail: 2015-2025 result, how reports change and how it is judged")):
         franja(r)
@@ -430,7 +456,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 INICIO_SE1_2026 = pd.Timestamp("2026-01-04")   # domingo de inicio de la semana epidemiológica 1 de 2026
 
 
-def grafico_pronostico(p: dict) -> None:
+def grafico_pronostico(p: dict, tb: pd.DataFrame) -> None:
     """Serie nacional del último informe y el pronóstico registrado, con fechas reales en el eje x."""
     if not p.get("pronostico_nacional"):
         return
@@ -448,11 +474,14 @@ def grafico_pronostico(p: dict) -> None:
     fig = go.Figure()
     fig.add_vrect(x0=reciente - pd.Timedelta(days=3), x1=fechas[-1] + pd.Timedelta(days=3),
                   fillcolor=AMBAR, opacity=0.07, line_width=0)
-    fig.add_vrect(x0=f_obj[0] - pd.Timedelta(days=3), x1=fin, fillcolor=MAGENTA, opacity=0.07, line_width=0)
+    rango = rango_historico(tb)
+    sup = [o["mediana"] * rango[j + 1][1] for j, o in enumerate(objs)]
+    inf = [o["mediana"] * rango[j + 1][0] for j, o in enumerate(objs)]
     fig.add_trace(go.Scatter(
-        x=f_obj + f_obj[::-1], y=[o["p90_suma"] for o in objs] + [o["p10_suma"] for o in objs][::-1],
-        fill="toself", fillcolor="rgba(232,121,249,0.13)", line=dict(width=0), hoverinfo="skip", mode="lines",
-        name=t("Margen de incertidumbre (aproximado)", "Uncertainty range (approximate)")))
+        x=f_obj + f_obj[::-1], y=sup + inf[::-1],
+        fill="toself", fillcolor="rgba(232,121,249,0.22)", line=dict(width=1, color="rgba(232,121,249,0.5)"),
+        hoverinfo="skip", mode="lines",
+        name=t("Margen (acertó 8 de cada 10 veces)", "Range (right 8 times out of 10)")))
     fig.add_trace(go.Scatter(
         x=fechas, y=cas, mode="lines+markers", line=dict(color=CIAN, width=2.6), marker=dict(size=5),
         name=t("Casos registrados en 2026", "Cases recorded in 2026"),
@@ -464,28 +493,31 @@ def grafico_pronostico(p: dict) -> None:
                                                               "If nothing changed"),
         hoverinfo="skip"))
     fig.add_trace(go.Scatter(
-        x=f_obj, y=[o["mediana"] for o in objs], mode="markers+lines+text", text=[f"{o['mediana']:,}".replace(
-            ",", " ") for o in objs], textposition="top center", textfont=dict(color=MAGENTA, size=12),
+        x=f_obj, y=[o["mediana"] for o in objs], mode="markers+lines",
         line=dict(color=MAGENTA, width=2, dash="dot"), marker=dict(size=11, color=MAGENTA, symbol="diamond"),
         name=t("Lo que espera el modelo", "What the model expects"), customdata=etiq,
         hovertemplate="%{customdata}: %{y:,.0f}<extra></extra>"))
     fig.add_vline(x=ini_2027, line=dict(color=TEXTO, width=1.5, dash="dot"))
-    fig.add_annotation(x=ini_2027, y=0.12, yref="paper", text=t("<b>empieza 2027</b>", "<b>2027 starts</b>"), showarrow=False,
-                       xanchor="left", yanchor="top", xshift=4, font=dict(color=TEXTO, size=13))
-    fig.add_annotation(x=reciente, y=1, yref="paper", text=t("cifras que aún cambiarán", "numbers that will still change"),
+    fig.add_annotation(x=ini_2027, y=0.12, yref="paper", text="<b>2027 →</b>", showarrow=False,
+                       xanchor="right", yanchor="top", xshift=-3, font=dict(color=TEXTO, size=13))
+    fig.add_annotation(x=reciente, y=1, yref="paper", text=t("aún cambiarán", "will change"),
                        showarrow=False, xanchor="left", yanchor="top", font=dict(color=AMBAR, size=11))
-    fig.add_annotation(x=f_obj[0], y=0.92, yref="paper", text=t("pronóstico", "forecast"), showarrow=False,
-                       xanchor="left", yanchor="top", font=dict(color=MAGENTA, size=11))
-    tope = max(cas + [o["mediana"] for o in objs]) * 1.75
+    tope = max(cas + sup) * 1.06
+    fig.add_annotation(x=fechas[-1], y=cas[-1], ax=-70, ay=55, showarrow=True, arrowcolor=AMBAR, arrowhead=2,
+                       text=t("baja porque aún faltan<br>casos por llegar", "drops because cases<br>are still arriving"),
+                       font=dict(color=AMBAR, size=11), bgcolor="rgba(15,11,36,0.85)")
     fig.add_annotation(x=fechas[-1] + pd.Timedelta(weeks=1.5), y=0.04, yref="paper",
-                       text=t("semanas aún<br>sin publicar", "weeks not yet<br>published"), showarrow=False,
+                       text=t("sin<br>publicar", "not<br>published"), showarrow=False,
                        font=dict(color=TENUE, size=10))
     nombres = MESES if not IDIOMA["en"] else MONTHS
-    ticks = [(f, s, 2026) for f, s in zip(fechas, sem, strict=True) if s % 2 == 0]
-    ticks += [(f, int(o["objetivo"][-2:]), int(o["objetivo"][:4])) for f, o in zip(f_obj, objs, strict=True)]
+    ticks = [(f, s, 2026) for f, s in zip(fechas, sem, strict=True) if s % 4 == 2]
+    ticks += [(f, int(o["objetivo"][-2:]), int(o["objetivo"][:4])) for f, o in zip(f_obj, objs, strict=True)
+              if o["objetivo"] in ("2026-SE51", "2027-SE01")]
     texto_ticks, mes_previo = [], None
     for f, s, a in ticks:
         mes = (a, f.month)
+        if s == 51:
+            mes_previo = mes  # diciembre: sin etiqueta de mes, para no chocar con "ene 2027" en el celular
         etiqueta = f"{s}"
         if mes != mes_previo:
             etiqueta += f"<br><b>{nombres[f.month - 1]}{' ' + str(f.year) if f.month == 1 or mes_previo is None else ''}</b>"
@@ -498,30 +530,42 @@ def grafico_pronostico(p: dict) -> None:
                      range=[0, tope], tickformat=",d")
     if not IDIOMA["en"]:
         fig.update_layout(separators=", ")
-    st.plotly_chart(estilo(fig, t("Casos de dengue por semana en el Perú y lo que el modelo espera para el inicio "
-                                  "de 2027",
-                                  "Weekly dengue cases in Peru and what the model expects for early 2027"), 470,
-                           nota=t("Pronóstico experimental para poner a prueba el método · no es una alerta ni una "
-                                  "proyección oficial",
-                                  "Experimental forecast to test the method · not an alert or an official "
-                                  "projection")).update_layout(
-                        legend=dict(y=-0.32), margin=dict(b=40)), width="stretch")
+    st.plotly_chart(estilo(fig, t("Casos de dengue por semana en el Perú<br>y lo que espera el modelo para 2027",
+                                  "Weekly dengue cases in Peru<br>and what the model expects for 2027"), 500,
+                           nota=t("Pronóstico experimental · no es una alerta ni una proyección oficial",
+                                  "Experimental forecast · not an alert or an official projection")).update_layout(
+                        legend=dict(y=-0.3), margin=dict(t=96, b=40)), width="stretch")
     st.markdown(t(
-        "**Cómo leer el gráfico.** La línea celeste son los casos registrados cada semana de 2026. Los rombos "
-        "rosados son lo que espera el modelo para las dos últimas semanas de 2026 y las dos primeras de 2027. La "
-        "línea amarilla punteada es la regla simple: repetir la última semana conocida. Si en marzo los casos "
-        "reales quedan más cerca de los rombos que de la línea amarilla, el modelo habrá servido en estas semanas.",
-        "**How to read the chart.** The light blue line is the cases recorded each week of 2026. The pink "
-        "diamonds are what the model expects for the last two weeks of 2026 and the first two of 2027. The dashed "
-        "yellow line is the simple rule: repeat the last known week. If in March the real cases land closer to the "
-        "diamonds than to the yellow line, the model will have helped in these weeks."))
+        "**Cómo leer el gráfico.** La línea celeste son los casos registrados cada semana de 2026; la última "
+        "semana baja porque todavía faltan casos por llegar, no porque el dengue esté bajando. Los rombos "
+        "rosados son lo que espera el modelo para las dos últimas semanas de 2026 y las dos primeras de 2027, y "
+        "la zona rosada es su margen: en el pasado, la cifra real cayó ahí 8 de cada 10 veces. La línea amarilla "
+        "punteada es la regla simple: repetir la última semana conocida. Si en marzo los casos reales quedan más "
+        "cerca de los rombos que de la línea amarilla, el modelo habrá servido en estas semanas.",
+        "**How to read the chart.** The light blue line is the cases recorded each week of 2026; the last week "
+        "drops because cases are still arriving, not because dengue is falling. The pink diamonds are what the "
+        "model expects for the last two weeks of 2026 and the first two of 2027, and the pink area is its range: "
+        "in the past, the real figure landed there 8 times out of 10. The dashed yellow line is the simple rule: "
+        "repeat the last known week. If in March the real cases land closer to the diamonds than to the yellow "
+        "line, the model will have helped in these weeks."))
+    st.markdown(t(
+        "**¿Por qué el modelo espera más que la regla simple?** Probablemente por dos razones. Los casos venían "
+        "subiendo con fuerza desde septiembre, y en 6 de los últimos 10 años la primera semana de enero tuvo más "
+        "casos que la última de noviembre. Hay también una razón para desconfiar: las semanas más recientes "
+        "suelen publicarse infladas (cerca de un 27 % más de lo que quedará) y el modelo las usa tal como llegan, lo "
+        "que puede empujar su cifra hacia arriba. La prueba de 2027 dirá cuál de las dos pesa más.",
+        "**Why does the model expect more than the simple rule?** Probably for two reasons. Cases had been "
+        "rising sharply since September, and in 6 of the last 10 years the first week of January had more cases "
+        "than the last week of November. There is also a reason for caution: the most recent weeks are usually "
+        "published inflated (about 27 % above where they end up) and the model uses them as they arrive, which "
+        "can push its figure up. The 2027 test will show which effect matters more."))
     st.markdown('<div class="nota">' + t(
         f"Total de los {x['departamentos']} departamentos con pronóstico (casi todos los casos del país). Las "
-        "últimas semanas de 2026 todavía se corrigen y las semanas 49 y 50 no estaban publicadas al hacer el "
-        "pronóstico. El margen de incertidumbre suma el de cada departamento, así que es más ancho que el real.",
-        f"Total of the {x['departamentos']} departments with a forecast (almost all of the country's cases). The "
-        "last weeks of 2026 are still being corrected and weeks 49 and 50 were not published when the forecast "
-        "was made. The uncertainty range adds up each department's, so it is wider than the true one.")
+        "semanas 49 y 50 no estaban publicadas al hacer el pronóstico. El margen sale de comparar, en 2015-2025, "
+        "el total nacional real con la cifra del modelo a la misma anticipación.",
+        f"Total of the {x['departamentos']} departments with a forecast (almost all of the country's cases). "
+        "Weeks 49 and 50 were not published when the forecast was made. The range comes from comparing, in "
+        "2015-2025, the real national total with the model's figure at the same lead time.")
         + '</div>', unsafe_allow_html=True)
     st.write("")
 
@@ -720,7 +764,7 @@ def main() -> None:
                      index=list(vistas()).index(pedida) if pedida in vistas() else 0, key="vista",
                      label_visibility="collapsed")
     if vista == "prospectivo":
-        vista_prospectivo(cargar_prospectivo(huella_datos()), resumen)
+        vista_prospectivo(cargar_prospectivo(huella_datos()), resumen, tabla)
     elif vista == "serie":
         st.markdown('<div class="nota" style="margin-bottom:0.8rem">' + t(
             "Elige un departamento. Los puntos blancos son los casos que hubo cada semana; la línea celeste es lo "

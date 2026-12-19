@@ -6,7 +6,7 @@
 - **Qué se encontró:** en 2015-2025 no se distinguió claramente de una regla simple, repetir la última semana conocida (WIS relativo 0,93 en 2025; permutación p = 0,25).
 - **Qué sigue:** desde el 18 de diciembre de 2026 el mismo modelo pronostica semanas que nadie conoce todavía y cada pronóstico queda fechado en un [Release](../../releases) antes del dato. La prueba formal son las semanas 1 a 13 de 2027; su resultado se publicará hacia mayo de 2027, sea cual sea ([más abajo](#evaluación-prospectiva-en-curso-2026-2027)).
 
-**Estado: v0.10.4.**
+**Estado: v0.10.5.**
 
 **In English.**
 - **What I did:** tested whether a machine-learning model (LightGBM) forecasts reported dengue cases 1 to 4 weeks ahead in 18 Peruvian departments better than simply repeating the last observed week. Every week of 2015-2025 was re-forecast with only the data available at the time, including a simulated reporting delay. The model, the failure criterion and a fingerprint of the code were committed before the 2023-2025 tests (self-declared: same day, see below).
@@ -159,6 +159,7 @@ Las dependencias del panel están aparte, en `app/requirements.txt` (con hashes,
 | v0.10.2 | Vista por departamento en su propia pestaña; el título ya no promete cifras por departamento para 2026-2027 | listo |
 | v0.10.3 | El panel muestra el pronóstico nacional del inicio de 2027; segunda lectura de las tablas del CDC | listo |
 | v0.10.4 | Panel en lenguaje simple para cualquier lector | listo |
+| v0.10.5 | Ajustes tras una revisión externa: margen, referencia y lectura en el celular | listo |
 | v1.0.0 | Publicación | pendiente |
 
 ## Reproducir

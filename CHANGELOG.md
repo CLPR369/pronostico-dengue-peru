@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.10.5 (diciembre de 2026): ajustes tras una revisión externa
+
+- La cifra de la primera semana de 2027 va con su margen (en el pasado, la cifra real quedó entre 0,6 y 2,6 veces la del modelo en 8 de cada 10 semanas) y con una referencia: la semana más alta de 2026 hasta ahora.
+- El gráfico explica en el propio punto que la última semana baja porque aún faltan casos por llegar. El margen ahora es empírico y se ve.
+- Nueva explicación de por qué el modelo espera más que la regla simple, con la advertencia de las semanas recientes infladas.
+- El gráfico se revisó en el ancho de un celular: título en dos líneas, menos marcas en el eje y leyenda más corta.
+
 ## 0.10.4 (diciembre de 2026): un panel para cualquier lector
 
 - La vista inicial, "Pronóstico 2027", responde en lenguaje simple tres preguntas: cuántos casos espera el modelo para la primera semana de 2027, si ya se sabe si acertó y si es un buen modelo.

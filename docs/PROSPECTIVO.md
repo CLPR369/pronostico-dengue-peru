@@ -99,3 +99,7 @@ fechado en un Release público de GitHub antes de que exista el dato que lo eval
   banda aproximada), con fechas reales y el aviso de que es experimental y no es una alerta. Las cifras por
   departamento siguen fuera del panel; están en el Release. No cambia el pronóstico, el modelo ni la
   evaluación.
+- **Margen del pronóstico nacional en el panel (19 de diciembre de 2026).** La banda que sumaba los intervalos
+  del 80 % de cada departamento se reemplazó por un margen empírico: los percentiles 10 y 90 del cociente entre
+  el total nacional real y la suma de las medianas del modelo en 2015-2025, por anticipación. Solo cambia cómo
+  se muestra; la evaluación sigue siendo la del protocolo.
