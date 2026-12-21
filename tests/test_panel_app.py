@@ -136,12 +136,24 @@ def test_dependencias_del_panel_sin_lightgbm():
     assert "lightgbm" not in req and "--hash=sha256:" in req
 
 
-def test_prospectivo_no_muestra_situacion_por_departamento(vistas):
+def test_prospectivo_avisa_que_no_es_alerta(vistas):
     es, en = texto(vistas["prospectivo"]), texto(vistas["prospectivo_en"])
     assert "No es una alerta" in es and "no concluyente por diseño" in es and "transcripción" in es
     assert "It is not an alert" in en and "inconclusive by design" in en
-    for d in ("Lima", "Piura", "La Libertad", "Lambayeque", "Ica"):
-        assert d not in es and d not in en
+
+
+def test_pronostico_2027_por_departamento_con_regla_simple_y_aviso(vistas):
+    at = vistas["prospectivo"]
+    es, en = texto(at), texto(vistas["prospectivo_en"])
+    assert "¿Y en cada departamento?" in es and "And in each department?" in en
+    sel = next(s for s in at.selectbox if s.key == "dep_2027")
+    assert len(sel.options) == 18 and sel.value is None  # ningún departamento destacado por defecto
+    assert "REGLA SIMPLE" not in es
+    sel.set_value("ICA").run()
+    es = texto(at)
+    assert "ICA · PRIMERA SEMANA DE 2027" in es and "REGLA SIMPLE" in es and "No es una alerta." in es
+    assert "no significa que se espere un aumento" in es and "6 de cada 10 semanas (lo esperado es 8)" in es
+    assert "la prueba registrada junta los 18 departamentos" in es
 
 
 def test_vista_por_departamento_a_un_clic_y_titulo_honesto(vistas):

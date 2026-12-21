@@ -103,3 +103,14 @@ fechado en un Release público de GitHub antes de que exista el dato que lo eval
   del 80 % de cada departamento se reemplazó por un margen empírico: los percentiles 10 y 90 del cociente entre
   el total nacional real y la suma de las medianas del modelo en 2015-2025, por anticipación. Solo cambia cómo
   se muestra; la evaluación sigue siendo la del protocolo.
+- **Pronóstico por departamento en el panel (21 de diciembre de 2026).** A pedido del autor, la vista del
+  pronóstico 2027 añade un selector con el pronóstico registrado de cada departamento (las cifras del Release
+  `pronostico-2026-SE50`, sin cambios). Antes se había decidido no mostrarlas para que no se leyeran como
+  situación actual. Para reducir ese riesgo: el selector no trae ningún departamento elegido; la cifra principal
+  es el intervalo del 80 % y la mediana va en segundo plano; cada departamento muestra cuántas semanas de cada
+  10 ese intervalo contuvo la cifra notificada en 2015-2025, sin umbral; se compara con la persistencia y se
+  dice que, en las semanas 1-2 de enero de 2016-2025 a la misma anticipación, la persistencia quedó más cerca
+  6 de cada 10 veces; las semanas incompletas van marcadas; y se aclara que un departamento solo no decide nada,
+  porque la prueba formal junta los 18. En 14 de los 18 departamentos la mediana supera también al valor de la
+  semana 47, más completo, así que el sesgo al alza no se explica solo por la semana 48 incompleta. La
+  evaluación sigue siendo la del protocolo.

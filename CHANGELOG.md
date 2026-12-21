@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.11.0 (diciembre de 2026): pronóstico 2027 por departamento
+
+- La vista «Pronóstico 2027» tiene un selector con el pronóstico registrado de cada uno de los 18 departamentos. No trae ninguno elegido de antemano.
+- Para cada departamento muestra primero el margen del 80 % y después la cifra central, cuántas semanas de cada 10 ese margen acertó en 2015-2025, la regla simple y un gráfico con las semanas incompletas marcadas.
+- Aclara que una cifra mayor que la regla simple no significa que se espere un aumento: en las primeras semanas de enero de 2016-2025 la regla simple quedó más cerca 6 de cada 10 veces. También aclara que un departamento solo no decide la prueba.
+- `scripts/evaluar_prospectivo.py` guarda los pronósticos por departamento en `data/panel/prospectivo.json` (los mismos valores del Release).
+
 ## 0.10.5 (diciembre de 2026): ajustes tras una revisión externa
 
 - La cifra de la primera semana de 2027 va con su margen (en el pasado, la cifra real quedó entre 0,6 y 2,6 veces la del modelo en 8 de cada 10 semanas) y con una referencia: la semana más alta de 2026 hasta ahora.

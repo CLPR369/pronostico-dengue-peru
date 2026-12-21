@@ -358,8 +358,10 @@ def vista_prospectivo(p: dict, r: dict, tb: pd.DataFrame) -> None:
         "When CDC Peru publishes those weeks, we will see whether it was right. That is how a forecast is "
         "really tested: with no chance to fix it afterwards.") + '</div>', unsafe_allow_html=True)
     st.markdown('<div class="nota" style="margin:-0.4rem 0 1rem 0">' + t(
-        "¿Buscas tu departamento? Mira la pestaña «Por departamento (2015-2025)».",
-        "Looking for your department? See the “By department (2015-2025)” tab.") + '</div>',
+        "¿Buscas tu departamento? Más abajo puedes elegirlo; su historia está en la pestaña «Por departamento "
+        "(2015-2025)».",
+        "Looking for your department? You can pick it further down; its history is in the “By department "
+        "(2015-2025)” tab.") + '</div>',
         unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     tarjeta(c1, t("PRIMERA SEMANA DE 2027 (3 AL 9 DE ENERO)", "FIRST WEEK OF 2027 (3-9 JANUARY)"),
@@ -384,6 +386,7 @@ def vista_prospectivo(p: dict, r: dict, tb: pd.DataFrame) -> None:
               "as this one”. That is why it is being tested in 2027."), TEXTO)
     st.write("")
     grafico_pronostico(p, tb)
+    pronostico_departamento(p, tb, r)
     with st.expander(t("Detalle técnico: resultado 2015-2025, cómo cambian los informes y cómo se juzga",
                        "Technical detail: 2015-2025 result, how reports change and how it is judged")):
         franja(r)
@@ -454,6 +457,128 @@ def detalle_prospectivo(p: dict) -> None:
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 INICIO_SE1_2026 = pd.Timestamp("2026-01-04")   # domingo de inicio de la semana epidemiológica 1 de 2026
+
+
+def cobertura_80(tb: pd.DataFrame) -> pd.Series:
+    """Por departamento, qué fracción de las semanas de 2015-2025 cayó dentro del intervalo del 80 % del modelo."""
+    m = tb[tb["metodo"] == "modelo"]
+    return ((m["observado"] >= m["q10"]) & (m["observado"] <= m["q90"])).groupby(m["departamento"]).mean()
+
+
+def regla_simple_en_enero(tb: pd.DataFrame, h: int) -> int:
+    """De cada 10 veces, cuántas quedó más cerca la persistencia que la mediana del modelo en las semanas 1-2 de
+    enero de 2016-2025, a la misma anticipación (todos los departamentos)."""
+    k = ["departamento", "anio_objetivo", "semana_objetivo", "horizonte"]
+    s = tb[(tb["horizonte"] == h) & tb["semana_objetivo"].isin([1, 2])]
+    m = s[s["metodo"] == "modelo"].set_index(k)
+    q = s[s["metodo"] == "persistencia"].set_index(k)["q50"].rename("q50_p")
+    j = m.join(q, how="inner")
+    return round(10 * ((j["q50_p"] - j["observado"]).abs() < (j["q50"] - j["observado"]).abs()).mean())
+
+
+def pronostico_departamento(p: dict, tb: pd.DataFrame, r: dict) -> None:
+    """Pronóstico registrado de un departamento, con su intervalo y la regla simple."""
+    x = p["pronostico_nacional"][-1]
+    deps = x.get("por_departamento")
+    if not deps:
+        return
+    st.markdown('<div class="titular" style="font-size:1.25rem">' + t(
+        "¿Y en cada departamento?", "And in each department?") + '</div><div class="titular-es">' + t(
+        "El modelo pronostica cada departamento por separado; la cifra nacional de arriba es su suma. En un "
+        "departamento los casos son menos y cambian más de una semana a otra, así que el margen es más ancho.",
+        "The model forecasts each department separately; the national figure above is their sum. A department "
+        "has fewer cases that change more from week to week, so its range is wider.") + '</div>',
+        unsafe_allow_html=True)
+    opciones = sorted(deps, key=lambda d: NOMBRE.get(d, d.title()))
+    dep = st.selectbox(t("Elige un departamento", "Pick a department"), opciones, index=None,
+                       placeholder=t("Elige un departamento…", "Pick a department…"),
+                       format_func=lambda d: NOMBRE.get(d, d.title()), key="dep_2027")
+    if dep is None:
+        st.write("")
+        return
+    nombre = NOMBRE.get(dep, dep.title())
+    d = deps[dep]
+    objs = [{**o, **dict(objetivo=b["objetivo"], inicio_semana=b["inicio_semana"])}
+            for o, b in zip(d["objetivos"], x["objetivos"], strict=True)]
+    j1 = next(j for j, o in enumerate(objs) if o["objetivo"] == "2027-SE01")
+    o1 = objs[j1]
+    cob = cobertura_80(tb).get(dep)
+    veces = f"{round(cob * 10):d}" if cob is not None else "?"
+    gana = regla_simple_en_enero(tb, j1 + 1)
+
+    def n(v: float) -> str:
+        v = round(v, -2 if v >= 1000 else -1 if v >= 100 else 0)
+        return f"{v:,.0f}".replace(",", "\u00a0")
+
+    c1, c2 = st.columns(2)
+    tarjeta(c1, t(f"{nombre.upper()} · PRIMERA SEMANA DE 2027", f"{nombre.upper()} · FIRST WEEK OF 2027"),
+            f"~{n(o1['p10'])} a ~{n(o1['p90'])}",
+            t(f"casos notificados según el modelo, con ~{n(o1['mediana'])} como cifra central. En 2015-2025, la "
+              f"cifra notificada de {nombre} cayó dentro de un margen así {veces} de cada 10 semanas (lo esperado "
+              "es 8). No es una alerta.",
+              f"reported cases according to the model, with ~{n(o1['mediana'])} as the central figure. In "
+              f"2015-2025, {nombre}'s reported figure landed inside such a range {veces} weeks out of 10 (8 is "
+              "expected). It is not an alert."), MAGENTA)
+    tarjeta(c2, t("REGLA SIMPLE", "SIMPLE RULE"), f"~{n(o1['persistencia'])}",
+            t(f"casos notificados: repetir la última semana conocida de {nombre} (la 48, que aún estaba "
+              f"incompleta). Que el modelo dé más no significa que se espere un aumento: en las primeras semanas de "
+              f"enero de 2016-2025, la regla simple quedó más cerca {gana} de cada 10 veces.",
+              f"reported cases: repeat {nombre}'s last known week (week 48, still incomplete). The model giving "
+              f"more does not mean a rise is expected: in the first weeks of January 2016-2025, the simple rule "
+              f"landed closer {gana} times out of 10."), TEXTO)
+    obs_sem = x["observado_18"]["semanas"]
+    sem = [s for s in obs_sem if s >= 22]
+    cas = [c for s, c in zip(obs_sem, d["observado"], strict=True) if s >= 22]
+    fechas = [INICIO_SE1_2026 + pd.Timedelta(weeks=s - 1) for s in sem]
+    f_obj = [pd.Timestamp(o["inicio_semana"]) for o in objs]
+    etiq = [o["objetivo"].replace("-SE", t(", sem. ", ", wk ")) for o in objs]
+    fig = go.Figure()
+    fig.add_vrect(x0=fechas[-2] - pd.Timedelta(days=3), x1=fechas[-1] + pd.Timedelta(days=3), fillcolor=AMBAR,
+                  opacity=0.10, line_width=0)
+    fig.add_annotation(x=fechas[-2], y=1, yref="paper", text=t("incompletas", "incomplete"), showarrow=False,
+                       xanchor="center", yanchor="top", font=dict(color=AMBAR, size=11))
+    fig.add_trace(go.Scatter(
+        x=f_obj + f_obj[::-1], y=[o["p90"] for o in objs] + [o["p10"] for o in objs][::-1], fill="toself",
+        fillcolor="rgba(232,121,249,0.22)", line=dict(width=1, color="rgba(232,121,249,0.5)"), hoverinfo="skip",
+        mode="lines", name=t("Margen del modelo (80 %)", "Model range (80 %)")))
+    fig.add_trace(go.Scatter(
+        x=fechas, y=cas, mode="lines+markers", line=dict(color=CIAN, width=2.6), marker=dict(size=5),
+        name=t("Casos notificados en 2026", "Reported cases in 2026"), customdata=sem,
+        hovertemplate=t("Sem. %{customdata} de 2026: %{y:,.0f}", "Wk %{customdata} 2026: %{y:,.0f}")
+        + "<extra></extra>"))
+    fig.add_trace(go.Scatter(
+        x=[fechas[-1]] + f_obj, y=[cas[-1]] + [o["persistencia"] for o in objs], mode="lines",
+        line=dict(color=AMBAR, width=2, dash="dash"), name=t("Regla simple", "Simple rule"),
+        hoverinfo="skip"))
+    fig.add_trace(go.Scatter(
+        x=f_obj, y=[o["mediana"] for o in objs], mode="markers+lines", line=dict(color=MAGENTA, width=2, dash="dot"),
+        marker=dict(size=11, color=MAGENTA, symbol="diamond"), name=t("Lo que espera el modelo",
+                                                                      "What the model expects"),
+        customdata=etiq, hovertemplate="%{customdata}: %{y:,.0f}<extra></extra>"))
+    fig.add_vline(x=pd.Timestamp("2027-01-03"), line=dict(color=TEXTO, width=1.5, dash="dot"))
+    meses = pd.date_range(fechas[0], f_obj[-1], freq="MS")
+    nombres = MESES if not IDIOMA["en"] else MONTHS
+    fig.update_xaxes(range=[fechas[0] - pd.Timedelta(days=4), f_obj[-1] + pd.Timedelta(days=10)], tickvals=meses,
+                     ticktext=[nombres[m.month - 1] + (f" {m.year}" if m.month == 1 else "") for m in meses],
+                     title=None)
+    fig.update_yaxes(title=t("Casos por semana", "Cases per week"), rangemode="tozero", tickformat=",d")
+    if not IDIOMA["en"]:
+        fig.update_layout(separators=", ")
+    st.plotly_chart(estilo(fig, t(f"{nombre}: casos por semana y pronóstico", f"{nombre}: weekly cases and "
+                                  "forecast"), 430,
+                           nota=t("Pronóstico experimental · no es una alerta para el departamento",
+                                  "Experimental forecast · not an alert for the department")).update_layout(
+                        legend=dict(y=-0.25)), width="stretch")
+    st.markdown('<div class="nota">' + t(
+        "Un departamento solo no decide si el modelo sirve: la prueba registrada junta los 18 departamentos y "
+        "las semanas 1 a 13 de 2027, y se juzga con el informe publicado 8 semanas después de cada semana (ver "
+        "«Detalle técnico»). Para saber cómo está el dengue hoy en tu departamento, consulta la sala situacional "
+        "del CDC-MINSA o tu DIRESA, GERESA o DIRIS.",
+        "One department alone does not decide whether the model works: the registered test pools the 18 "
+        "departments and weeks 1 to 13 of 2027, judged with the report published 8 weeks after each week (see "
+        "“Technical detail”). For the current dengue situation in your department, see CDC Peru's situation "
+        "room or your regional health office.") + '</div>', unsafe_allow_html=True)
+    st.write("")
 
 
 def grafico_pronostico(p: dict, tb: pd.DataFrame) -> None:

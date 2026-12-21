@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Polo Rosas"
     given-names: "Christian"
-version: "0.10.5"
+version: "0.11.0"
 date-released: "2026-12-18"
 license: MIT
 repository-code: "https://github.com/CLPR369/pronostico-dengue-peru"

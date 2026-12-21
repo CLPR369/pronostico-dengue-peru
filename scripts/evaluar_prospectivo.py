@@ -7,8 +7,8 @@ Valor observado de una semana objetivo: el del informe del CDC publicado 8 seman
 Si el año terminó antes, se usa el último informe de ese año (lectura informativa, edad menor que 8).
 Se informa también la lectura preliminar a 4 semanas. Un objetivo sin informe todavía queda pendiente.
 
-Salida: reports/prospectivo.json y data/panel/prospectivo.json (lo que lee el panel: sin pronósticos por
-departamento; informes nacionales, pronóstico nacional, retraso medido y estado de la evaluación).
+Salida: reports/prospectivo.json y data/panel/prospectivo.json (lo que lee el panel: informes nacionales,
+pronóstico nacional y por departamento, retraso medido y estado de la evaluación).
 """
 from __future__ import annotations
 
@@ -155,7 +155,16 @@ def panel(inf, res: dict) -> None:
                            "p10_suma": round(float(qm[:, j, i10].sum())),
                            "p90_suma": round(float(qm[:, j, i90].sum())),
                            "persistencia": round(float(qp[:, j, I50].sum()))}
-                          for j, o in enumerate(fc["objetivos"])]})
+                          for j, o in enumerate(fc["objetivos"])],
+            # Por departamento: serie del último informe e intervalo del 80 % del propio modelo.
+            "por_departamento": {
+                d: {"observado": [obs[d].get(s, 0) for s in semanas],
+                    "objetivos": [{"mediana": round(float(qm[i, j, I50]), 1),
+                                   "p10": round(float(qm[i, j, i10]), 1),
+                                   "p90": round(float(qm[i, j, i90]), 1),
+                                   "persistencia": round(float(qp[i, j, I50]), 1)}
+                                  for j in range(len(fc["objetivos"]))]}
+                for i, d in enumerate(q["departamentos"])}})
     salida = {"informes_nacionales": nacional, "pronostico_nacional": nac_pron,
               "retraso_por_antiguedad": {k: v["mediana"] for k, v in retraso["por_antiguedad"].items()},
               "ultima_semana": retraso["ultima_semana_en_su_informe_frente_a_dos_semanas_despues"],
